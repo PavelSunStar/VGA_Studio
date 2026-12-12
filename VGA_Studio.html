@@ -510,7 +510,7 @@ header{gap:18px}
     <button id="projectSave" class="btn small primary" title="Сохранить весь проект (.vgaproject) · Ctrl+S"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M4 3h13l3 3v15H4z"/><path d="M8 3v6h8V3M8 21v-8h8v8"/></svg> Сохранить проект</button>
     <input type="file" id="projectInput" accept=".vgaproject,.json,application/json" hidden>
   </div>
-  <span class="version">V3.8.2 · OFFLINE</span>
+  <span class="version">V3.9.0-dev · OFFLINE</span>
 </header>
 <div class="toolbar">
   <button class="btn" id="open"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M3 7h7l2 2h9v11H3z"/><path d="M3 7V4h8l2 3" /></svg> Открыть изображения</button>
@@ -6408,6 +6408,39 @@ document.addEventListener('drop',e=>{
 });
 (async()=>{setBusy(true);try{const a=await loadImageURL(SAMPLE,'Intro.png');a.demo=true;items=[a];selected=0;$('arrayName').value='_Intro';syncControls();render();}catch(e){setStatus('Не удалось открыть демонстрационное изображение',true);}finally{setBusy(false);}})();
 
+</script>
+<script>
+/* Experimental UI localization: exact-match display strings only. */
+(()=> {
+ const dictionary={"Файл":"File","Изображение":"Image","Вид":"View","Локальный проект":"Local project","Открыть проект":"Open project","Сохранить проект":"Save project","Открыть изображения":"Open images","Оптимизация":"Optimization","Папка":"Folder","Формат:":"Format:","Экспорт":"Export","Параметры конвертации":"Conversion settings","Цветовой формат":"Color format","Размер изображения":"Image size","Ширина":"Width","Высота":"Height","Обрезать":"Crop","Исходный размер":"Original size","Обработка цвета":"Color processing","Без дизеринга":"No dithering","Порог альфа (0–255)":"Alpha threshold (0–255)","Индекс прозрачности":"Transparency index","Спрайты / Sprite Map":"Sprites / Sprite Map","Один файл":"Single file","Сетка":"Grid","Ширина тайла":"Tile width","Высота тайла":"Tile height","Смещение X":"Offset X","Смещение Y":"Offset Y","Интервал X":"Gap X","Интервал Y":"Gap Y","Сетка спрайтов":"Sprite grid","Метод определения фона":"Background detection","Авто: alpha / цвет / шахматный":"Auto: alpha / color / checkerboard","Прозрачность (alpha)":"Transparency (alpha)","Один цвет фона":"One background color","Два цвета фона":"Two background colors","Цвет фона 1":"Background color 1","Цвет фона 2":"Background color 2","Пипетка":"Eyedropper","Допуск цвета":"Color tolerance","Мин. пикселей":"Min. pixels","Объединить до, px":"Merge distance, px","Отступ, px":"Padding, px","Фон → Mask color":"Background → Mask color","⌖ Автопоиск спрайтов":"⌖ Detect sprites","Выберите фон и нажмите автопоиск.":"Choose a background and detect sprites.","Параметры экспорта":"Export settings","Имя массива":"Array name","Порядок байтов":"Byte order","Формат заголовка":"Header format","Графический редактор ·":"Graphics editor ·","Сравнение":"Compare","✎ Редактор кадра":"✎ Frame editor","▶ Анимация":"▶ Animation","Вписать":"Fit","Оригинал":"Original","Результат конвертации":"Converted result","Область нарезки":"Sprite region","Нет выбора":"No selection","Сбросить настройки":"Reset settings","Сохранять пропорции":"Keep aspect ratio","Уменьшить":"Zoom out","Увеличить":"Zoom in","Шахматный фон":"Checkerboard background","Редактор уровней, слои и коллизии":"Level editor, layers and collisions","Открыть проект (.vgaproject) · Ctrl+Shift+O":"Open project (.vgaproject) · Ctrl+Shift+O","Сохранить весь проект (.vgaproject) · Ctrl+S":"Save entire project (.vgaproject) · Ctrl+S","Прямой RGB332 — 8 бит":"Direct RGB332 — 8 bit","Прямой RGB565 — 16 бит":"Direct RGB565 — 16 bit","Индексный 8-битный режим с палитрой RGB565":"Indexed 8-bit mode with RGB565 palette","Открыть предпросмотр анимации":"Open animation preview","Pixel Editor, Pivot Point и Hitbox":"Pixel Editor, Pivot Point and Hitbox",".h · Только палитра":".h · Palette only",".bin · LUT 512 байт":".bin · LUT 512 bytes","Закрыть":"Close","Отмена":"Cancel","Применить":"Apply","Удалить":"Delete","Добавить":"Add","Сохранить":"Save","Очистить":"Clear","Копировать":"Copy","Имя":"Name","Цвет":"Color","Размер":"Size","Кадры":"Frames","Файлы":"Files","Добавить файл":"Add file","Нарезать спрайты":"Slice sprites","Изображения / кадры":"Images / frames","Данные пикселей":"Pixel data","Контейнер Sprite":"Sprite container","Количество спрайтов":"Sprite count","65 536 цветов · 5R / 6G / 5B":"65,536 colors · 5R / 6G / 5B","256 цветов · 3R / 3G / 2B":"256 colors · 3R / 3G / 2B"};
+ const original=new WeakMap();
+ let lang='en';
+ try { lang=localStorage.getItem('vgaStudioLanguage')==='ru'?'ru':'en'; } catch(e){}
+ const control=document.createElement('select');
+ control.id='vgaLanguage'; control.className='export-select';
+ control.setAttribute('aria-label','Interface language');
+ control.innerHTML='<option value="en">EN</option><option value="ru">RU</option>';
+ document.querySelector('header .version').before(control);
+ control.value=lang;
+ const attrs=['title','aria-label','placeholder'];
+ function translate(value){const key=value.trim();return lang==='en'&&Object.hasOwn(dictionary,key)?value.replace(key,dictionary[key]):value;}
+ function visit(node){
+  if(node.nodeType===3){
+   if(!node.parentElement||node.parentElement.closest('script,style,textarea,pre,code,[contenteditable],.asset,.file-info,.group-list,.tile-layer-list'))return;
+   const prev=original.get(node);const raw=prev&&node.data===prev.output?prev.raw:node.data;
+   const output=translate(raw);original.set(node,{raw,output});if(node.data!==output)node.data=output;return;
+  }
+  if(node.nodeType!==1||node.matches('script,style,textarea,pre,code,[contenteditable],.asset,.file-info,.group-list,.tile-layer-list'))return;
+  let state=original.get(node)||{};
+  for(const a of attrs){if(!node.hasAttribute(a))continue;const current=node.getAttribute(a),prev=state[a],raw=prev&&current===prev.output?prev.raw:current,output=translate(raw);state[a]={raw,output};if(current!==output)node.setAttribute(a,output);}
+  original.set(node,state);for(const child of node.childNodes)visit(child);
+ }
+ function refresh(){document.documentElement.lang=lang;visit(document.body);}
+ control.addEventListener('change',()=>{lang=control.value;try{localStorage.setItem('vgaStudioLanguage',lang);}catch(e){}refresh();});
+ refresh();
+ const observer=new MutationObserver(records=>{for(const m of records){if(m.type==='characterData'||m.type==='attributes')visit(m.target);else for(const n of m.addedNodes)visit(n);}});
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs});
+})();
 </script>
 </body>
 </html>
