@@ -1,1 +1,121 @@
-# VGA_Studio
+# VGA Studio
+
+**A browser-based graphics workbench and game asset toolkit for ESP32 microcontrollers.**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![ESP32](https://img.shields.io/badge/Target-ESP32--S3-00979D.svg)](https://www.espressif.com/en/products/socs/esp32-s3)
+[![Web App](https://img.shields.io/badge/App-HTML%20%2B%20JavaScript-orange.svg)](VGA_Studio.html)
+
+VGA Studio is a visual environment for preparing 2D graphics and game resources for memory-constrained embedded systems. It began as an image-to-VGA asset converter and grew into a workbench for sprites, palettes, animations, tile maps, visual effects, audio, game logic, and C/C++ resource export.
+
+The primary target is the **ESP32-S3** and the companion [VGA_esp32](https://github.com/PavelSunStar/VGA_esp32) graphics library. The tool is also useful for experimenting with other embedded graphics projects where predictable pixel formats and memory use matter.
+
+> **Project status:** Active development. Features and generated formats may evolve. Review generated C/C++ output and test resource loading on your target firmware before relying on it in a finished game.
+
+## Why this project?
+
+Creating graphics for an embedded system is different from drawing for a desktop computer. A small display, limited SRAM/PSRAM, flash storage, and a real-time rendering loop all impose constraints.
+
+VGA Studio aims to bring the workflow into one place:
+
+1. Import an image or sprite sheet.
+2. Resize, crop, and convert the artwork to a suitable pixel format.
+3. Edit sprites, transparency, and color palettes.
+4. Organize animation frames and design tile-based levels.
+5. Preview results and estimate resource sizes.
+6. Export resources for use in Arduino / ESP32 C and C++ projects.
+
+The goal is to **prepare assets on the PC so that the microcontroller can spend its time drawing rather than converting them at runtime**.
+
+## Main features
+
+| Area | What it is for |
+| --- | --- |
+| **Image converter** | Import images, scale or crop them, and prepare pixel data for embedded displays. |
+| **Pixel formats** | Work with RGB332, RGB565, and indexed 8-bit graphics. |
+| **Image processing** | Dithering and color reduction, including ordered Bayer and Floyd–Steinberg methods. |
+| **Sprite tools** | Mark and edit regions of sprite sheets, define individual frames, and prepare sprite assets. |
+| **Pixel / frame editing** | Adjust artwork at pixel level and refine animation frames. |
+| **Palette Studio** | Inspect and edit indexed colors, palette banks, transparency entries, and palette cycling. |
+| **Animation tools** | Define frame sequences, playback timing, and animation groups. |
+| **Tile Map editor** | Build tile-based maps with layers and collision information. |
+| **Rig and animation tools** | Experiment with joint-based character animation and related 2D/2.5D workflows. |
+| **Particles and effects** | Design visual effects and reusable effect resources. |
+| **Audio / SFX tools** | Prepare audio-related game resources. |
+| **Logic tools** | Organize visual game logic and states. |
+| **Preview** | Inspect graphics, animations, and game-oriented scenes before export. |
+| **Build and optimization** | Generate C/C++-oriented asset packs and inspect size or compression opportunities. |
+
+Some advanced modules are experimental; the precise output supported by a module is determined by the current application version.
+
+## Color formats
+
+- **RGB332 (8-bit):** Compact direct-color representation with 3 red bits, 3 green bits, and 2 blue bits.
+- **RGB565 (16-bit):** Higher color precision with 5 red bits, 6 green bits, and 5 blue bits.
+- **Indexed8 (8-bit):** Each pixel stores a palette index, allowing flexible palettes and palette-animation effects.
+
+For example, a **320 × 240** uncompressed image requires:
+
+| Format | Pixel memory |
+| --- | ---: |
+| RGB332 | 76,800 bytes (75 KiB) |
+| RGB565 | 153,600 bytes (150 KiB) |
+| Indexed8 | 76,800 bytes (75 KiB), plus a palette (typically 512 bytes for 256 RGB565 entries) |
+
+These are raw pixel storage figures, not complete application memory requirements.
+
+## Getting started
+
+VGA Studio is supplied as a standalone HTML application.
+
+1. Download [VGA_Studio.html](VGA_Studio.html).
+2. Open it in a modern desktop browser.
+3. Import artwork and choose a target resolution and color format.
+4. Use the editing, palette, animation, or tile-map tools as needed.
+5. Export the resulting data and integrate it into your firmware.
+
+No Arduino toolchain is required to **edit assets**. Arduino IDE or another ESP32 development environment is needed when building the firmware that consumes them.
+
+### Suggested starting configuration for ESP32-S3 VGA
+
+- Resolution: **320 × 240**
+- Preferred compact graphics format: **8-bit / Indexed8**
+- Alternative for higher color fidelity: **RGB565**
+- Target library: [VGA_esp32](https://github.com/PavelSunStar/VGA_esp32)
+
+These are practical starting points rather than limits imposed by VGA Studio.
+
+## Resource export and embedded integration
+
+VGA Studio includes asset-building and optimization workflows intended for C/C++ projects. Depending on the selected tools and export mode, these can include sprite data, palettes, animation metadata, maps, and generated source/header resources.
+
+Generated assets must be used with a matching decoder/runtime on the microcontroller. **VGA Studio is an asset-authoring tool, not a replacement for a VGA output driver.** VGA timing, framebuffer allocation, and display output remain responsibilities of the target graphics library and firmware.
+
+For the ESP32-S3 VGA implementation, see **[VGA_esp32](https://github.com/PavelSunStar/VGA_esp32)**.
+
+## Project structure
+
+```text
+VGA_Studio/
+├── VGA_Studio.html   # Browser application
+├── README.md         # Project documentation
+└── LICENSE           # MIT license
+```
+
+## Planned direction
+
+- Improve compatibility between exported resources and the VGA_esp32 sprite API.
+- Continue optimizing asset storage and runtime decoding.
+- Add more examples for real ESP32-S3 hardware.
+- Improve project import/export workflows and documentation.
+- Expand tests for exporters and generated resource packs.
+
+## Contributing
+
+Issues, bug reports, ideas, and pull requests are welcome. When reporting an export problem, please include the selected pixel format, relevant editor/export settings, and details of the target firmware.
+
+## License
+
+VGA Studio is distributed under the [MIT License](LICENSE).
+
+**Author:** [PavelSunStar](https://github.com/PavelSunStar)
