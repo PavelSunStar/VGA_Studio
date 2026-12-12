@@ -12,6 +12,12 @@ The primary target is the **ESP32-S3** and the companion [VGA_esp32](https://git
 
 > **Project status:** Active development. Features and generated formats may evolve. Review generated C/C++ output and test resource loading on your target firmware before relying on it in a finished game.
 
+## Launch VGA Studio
+
+[![Launch VGA Studio](https://img.shields.io/badge/LAUNCH-VGA%20STUDIO-18A6A8?style=for-the-badge)](https://pavelsunstar.github.io/VGA_Studio/)
+
+**[Open the online editor](https://pavelsunstar.github.io/VGA_Studio/)** — no installation required. You can also download the standalone HTML file for local use.
+
 ## Why this project?
 
 Creating graphics for an embedded system is different from drawing for a desktop computer. A small display, limited SRAM/PSRAM, flash storage, and a real-time rendering loop all impose constraints.
@@ -97,13 +103,19 @@ For the ESP32-S3 VGA implementation, see **[VGA_esp32](https://github.com/PavelS
 
 ```text
 VGA_Studio/
+├── index.html        # GitHub Pages entry point
 ├── VGA_Studio.html   # Browser application
 ├── README.md         # Project documentation
 └── LICENSE           # MIT license
 ```
 
+## Version history
+
+See [CHANGELOG.md](CHANGELOG.md) for documented milestones.
+
 ## Planned direction
 
+- Add English/Russian interface localization.
 - Improve compatibility between exported resources and the VGA_esp32 sprite API.
 - Continue optimizing asset storage and runtime decoding.
 - Add more examples for real ESP32-S3 hardware.
