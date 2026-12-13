@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.13.0 — 2026-12-13
+
+- Add Animation Pro timeline inside the frame editor, with paginated frame thumbnails and clickable per-frame layer rows.
+- Create transparent frames and independent layered duplicates; create named groups, append frame references, repeat/reorder/remove occurrences without deleting sprite assets.
+- Automatically apply drafts when switching timeline frames; per-step timing/events/flips and group FPS/playback modes use existing metadata.
+- Add independent RGBA playback and pivot-aligned, mirrored previous/next Onion Skin with adjustable opacity, never included in exports.
+- Preserve stable frame references, existing project/resource formats and 256-sprite limit; RU/EN and real-browser regression.
+
 ## v3.12.0 — 2026-12-13
 
 - Add per-frame editable layers: create, duplicate, rename, reorder, hide, lock, opacity, merge down, flatten.
