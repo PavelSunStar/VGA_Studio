@@ -288,6 +288,15 @@ Open **Scene Studio** from the main toolbar or Tile Map. Select a level; add a d
 - Auto-grouping is a spatial heuristic, and animation capture follows slot numbers, not semantic character identity. Stop/reselect if a game reassigns OAM slots. The original executable demo animates one component to demonstrate deduplication. See the Scroll Map Capture, NES Music Studio and APU Channel Studio sections. Use only assets you have permission to edit.
 
 
+## Chiptune Tracker Studio (3.26.0)
+
+- Open **♫ Chiptune Tracker** or the [original Aurora Circuit demo](https://pavelsunstar.github.io/VGA_Studio/VGA_Studio.html?demo=tracker). Five editable voices: Pulse 1/2, Triangle, Noise and synthetic DMC percussion. Create 16/32/64-row patterns, duplicate and arrange order entries; use note, velocity, gate and instrument slot per cell, OFF to release a voice, or Delete to erase a cell. The grid also supports arrows and Z–M/S,D,G,H,J note entry.
+- Each voice has two instruments. Pulse duty, envelope (attack/decay/sustain/release), sweep (cents per second), vibrato, arpeggio, long/short noise and two synthetic DMC presets. Song/pattern preview with loop, playhead and per-voice mute. Rendering is deterministic NES-style synthesis with nonlinear mixing and DC filtering, not register-accurate 2A03 emulation. DMC presets are generated percussion, not imported NES sample data.
+- Open/Save Tracker uses a standalone bounded JSON **.vgatracker** score (no ROM or executable source; maximum 2 MiB import). 40–300 BPM, four rows per beat, up to 32 patterns and 64 order entries, maximum 60 seconds after pattern padding. Undo/redo for recent edits. Explicitly save changes; the main .vgaproject format and its recovery schema are unchanged.
+- Import MIDI files, the active MIDI Studio song, or a complete APU register trace via approximate tonal transcription. Quantizes to the current Tracker BPM, assigns up to three monophonic tonal voices, maps MIDI percussion to Noise/DMC, limits note gates to 16 rows and reports skipped notes. Variable MIDI tempo is converted to real-time positions; timbres and automation are not copied.
+- Export full-song mono 22,050 Hz signed 16-bit WAV or C/C++ PCM header (current mute settings); SMF MIDI exports the complete score's notes, not its synth timbres. Add a MIDI song to MIDI Studio or a rendered mix of up to 10 seconds to persistent SFX Studio assets. No hardware DAC/I2S validation and no tracker-specific runtime yet.
+- Core and Chromium coverage includes each voice, deterministic rendering, score validation, file roundtrip, order and instrument edits, loop, MIDI/APU import and PCM/MIDI export.
+
 ## APU Channel Studio Pro (3.25.0)
 
 - Render music in **NES Music Studio** or record a fragment in **NES Capture**, then click **APU Channels**. The same mixer is accessible from the main toolbar. Try [the original five-channel NSF demo](https://pavelsunstar.github.io/VGA_Studio/VGA_Studio.html?demo=apu).

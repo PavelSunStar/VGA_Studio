@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.26.0 — 2026-12-13
+
+- Add Chiptune Tracker Studio: five NES-style voices, 16/32/64-row patterns, order editing, keyboard note entry, two instruments per voice with envelope, duty, sweep, vibrato, arpeggio, noise mode and synthetic DMC presets.
+- Song/pattern preview, loop, mute, deterministic PCM rendering, undo/redo, standalone .vgatracker JSON, original Aurora Circuit demo, RU/EN.
+- Approximate MIDI/APU tonal import and MIDI export/transfer; WAV, C/C++ PCM header and short SFX import. Main workspace schema unchanged. NES-style synthesis, not cycle-accurate; hardware playback not validated.
+- Add dedicated core and Chromium regression tests.
+
 ## v3.25.0 — 2026-12-13
 
 - APU Channel Studio Pro: source timeline and synchronized channel zoom/pan, drag-to-select crop, seek/playhead, loop preview and approximate tonal notes from the register trace.
