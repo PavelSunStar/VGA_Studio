@@ -276,7 +276,7 @@ Open **Scene Studio** from the main toolbar or Tile Map. Select a level; add a d
 - Open an authorized iNES/NES 2.0 ROM in the **NES Capture** tool or run the [isolated original demo](https://pavelsunstar.github.io/VGA_Studio/VGA_Studio.html?demo=capture). JSNES v2.0.0 runs in a dedicated Web Worker; no CDN or uploaded ROM. Run, pause, advance by one frame and reset. Keyboard: arrows, Z=A, X=B, Enter=Start, Shift=Select.
 - Capture the 256×240 screen, 16 KiB PPU snapshot, 256-byte OAM, active pattern tables and individual transparent 8×8/8×16 OAM sprites including flips. Append a sprite as an editable resource. Send the snapshot to NES Studio, which selects the active background bank/nametable for editable Tile Map import.
 - Record up to 60 seconds of emulator audio as mono PCM 22,050 Hz and up to 50,000 APU writes with approximate timestamps. Download WAV and JSON; send PCM to NES Audio for SFX/MIDI workflows. SFX retains its existing 10-second sample limit. MIDI is approximate (tonal transcription), not a lossless soundtrack conversion. A truncated trace is not used for MIDI.
-- Capture is NTSC, limited to ROMs up to 4 MiB and CHR up to 1 MiB, and the mapper set supported by JSNES. Static PPU snapshots do not reproduce mid-frame banking or scrolling effects and cannot recover full game levels from arbitrary PRG. NSF/NSFe playback and multi-sprite reconstruction are future work. Only imported editable assets persist in project files.
+- Capture is NTSC, limited to ROMs up to 4 MiB and CHR up to 1 MiB, and the mapper set supported by JSNES. Static PPU snapshots do not reproduce mid-frame banking or scrolling effects and cannot recover full game levels from arbitrary PRG. See the later MetaSprite and NES Music Studio sections for those workflows. Only imported editable assets persist in project files.
 - JSNES is distributed under Apache-2.0, separate from VGA Studio's MIT license; see [third-party notices](third_party/jsnes/README.md).
 
 
@@ -285,8 +285,16 @@ Open **Scene Studio** from the main toolbar or Tile Map. Select a level; add a d
 - In NES Capture, open **MetaSprite Studio**. Select OAM entries directly on the live screen or by slot number, or use spatial auto-grouping with adjustable gap. Reconstruct a single transparent sprite with lower OAM-index priority and original horizontal/vertical flip handling. Sprite-to-background occlusion and the hardware per-scanline sprite limit are intentionally ignored when reconstructing asset pixels.
 - Select an anchor OAM slot and record frames at a configurable interval. Exact pixel + anchor-relative geometry deduplication stores identical frames once; repeated consecutive samples become a timed animation step. The sheet is padded to common bounds with a stable pivot and deterministic sampled NTSC timing.
 - Add a single sprite or the animation group directly to the edit project, or export a PNG / ZIP containing sheet.png and animation.json. Projects preserve imported resources and timings. Recording limits: 256 unique frames, 1024 samples, 60 emulated seconds and 4 Mi pixels; aligned atlas up to 2048×2048, within project limits.
-- Auto-grouping is a spatial heuristic, and animation capture follows slot numbers, not semantic character identity. Stop/reselect if a game reassigns OAM slots. The original executable demo animates one component to demonstrate deduplication. Scroll-map stitching, NSF/NSFe playback and isolated audio channels are separate future stages. Use only assets you have permission to edit.
+- Auto-grouping is a spatial heuristic, and animation capture follows slot numbers, not semantic character identity. Stop/reselect if a game reassigns OAM slots. The original executable demo animates one component to demonstrate deduplication. See the Scroll Map Capture and NES Music Studio sections; isolated audio channels remain future work. Use only assets you have permission to edit.
 
+
+## NES Music Studio (3.23.0)
+
+- Open **♫ NES Music** or the [isolated original two-track demo](https://pavelsunstar.github.io/VGA_Studio/VGA_Studio.html?demo=nsf). Load an authorized NSF1 or NSFe file, select a track and render 1–60 seconds of audio in a disposable worker. Track labels, playlist order, author, and timing metadata are read from NSFe; the selected start track and custom NTSC PLAY cadence are honored.
+- JSNES CPU and APU execute the NSF INIT/PLAY routines with a dedicated flat/banked memory adapter. Preview the waveform, play/stop, control volume, download PCM WAV (22,050 Hz, mono, 16-bit) or bounded APU trace JSON.
+- Send tonal notes to **MIDI Studio** for editing and MIDI_Player C/C++ export (approximate pitch reconstruction, not identical sound); send excerpts up to 10 seconds to **SFX Studio** for PCM export or open the recording in NES Studio. Imported editable MIDI/SFX persist in projects; the NSF itself and render are transient.
+- Scope: classic NSF1/basic NSFe and the built-in 2A03 APU in NTSC only. PAL-only, expansion chips, NSF2/non-returning/IRQ-driven players are unsupported. NSFe fade timing is displayed but is not automatically applied. Arbitrary tunes have not been exhaustively tested. Use only original or authorized content.
+- Format references: [NSF](https://www.nesdev.org/wiki/NSF) and [NSFe](https://www.nesdev.org/wiki/NSFe).
 
 ## Scroll Map Capture (3.22.0)
 

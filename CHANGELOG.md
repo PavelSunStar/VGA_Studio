@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.23.0 — 2026-12-13
+
+- Add NES Music Studio: NSF1/NSFe parser, track labels and metadata, playlist, custom NTSC timing, flat/banked memory, isolated JSNES 6502/APU execution with progress/cancel and bounded render.
+- Waveform, play/stop, volume, 16-bit WAV, APU trace JSON, editable MIDI tonal approximation and SFX PCM import. Original two-track music code demo; Russian/English; core and Chromium regression. No project format changes.
+- NTSC 2A03 only; no NSF2, expansion chips or PAL-only playback. NSF source/render are transient and track fade metadata is informational.
+
 ## v3.22.0 — 2026-12-13
 
 - Add Scroll Map Capture to NES Capture: pre-render PPU scroll, horizontal/vertical unwrapping across nametable boundaries, manual tile placement, crop and configurable auto sampling.
