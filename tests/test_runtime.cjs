@@ -48,6 +48,12 @@ function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buf
  const result=run('buildResult'),m=result.manifest,bytes=Buffer.from(result.bytes);assert.equal(bytes.toString('ascii',0,4),'VGAP');assert.equal(bytes.readUInt32LE(8),bytes.length);
  assert.equal(m.stats.total,m.stats.graphicsPacked+m.stats.mapPacked+m.stats.pcm+m.stats.palettes*512+m.stats.metadata);
  assert.equal(m.memory.ram,m.memory.lines.filter(x=>x.pool==='RAM').reduce((a,x)=>a+x.bytes,0));assert.equal(m.memory.psram,0);assert(m.memory.ram<245760);
+ const catalog=run('assetCatalog({items,plan:projectPlan(items,format),groups:animationGroups,maps:tileMaps,palettes:paletteBanks,rigs:rigModels,fx:fxModels,sounds:sfxSounds,format,audioBits:16})');
+ for(const kind of ['image','sprite','animation','map','palette','rig','fx','sfx'])assert(catalog.some(r=>r.type===kind),kind);
+ assert.equal(catalog.filter(r=>r.type==='sprite').reduce((n,r)=>n+r.bytes,0),m.stats.graphicsRaw);
+ assert.equal(catalog.filter(r=>r.type==='sfx').reduce((n,r)=>n+r.bytes,0),m.stats.pcm);
+ assert.equal(new Set(catalog.map(r=>r.key)).size,catalog.length);
+ console.log('PASS catalog covers all eight resource types and matches raw pixel/PCM totals');
  const source=await run('optCollect()');const sections=Object.fromEntries(m.sections.map(s=>[s.tag,{...s,b:bytes.subarray(s.offset,s.offset+s.size)}]));for(const s of m.sections){sandbox.chunk=Uint8Array.from(bytes.subarray(s.offset,s.offset+s.size));assert.equal(run('crc32(chunk)'),s.crc);}
  for(let i=0;i<source.frames.length;i++){const r=sections.FRAM.b.subarray(i*32,i*32+32),block=r.readUInt16LE(0),b=sections.SBLK.b.subarray(block*24,block*24+24);sandbox.chunk=Uint8Array.from(sections.SDAT.b.subarray(b.readUInt32LE(0),b.readUInt32LE(0)+b.readUInt32LE(4)));assert.deepEqual(Buffer.from(run('optDecode(chunk,'+b[21]+','+b.readUInt32LE(8)+','+b[20]+')')),Buffer.from(source.frames[i].raw));}
  for(let i=0;i<m.maps.length;i++){const map=run('optMap(tileMaps['+i+'],projectPlan(items,format).frames,true)');for(let j=0;j<map.blocks.length;j++){let b=sections.MBLK.b.subarray((m.maps[i].first+j)*24,(m.maps[i].first+j+1)*24);sandbox.chunk=Uint8Array.from(sections.MDAT.b.subarray(b.readUInt32LE(0),b.readUInt32LE(0)+b.readUInt32LE(4)));assert.deepEqual(Buffer.from(run('optDecode(chunk,'+b[21]+','+b.readUInt32LE(8)+','+b[20]+')')),Buffer.from(map.blocks[j].raw));}}
