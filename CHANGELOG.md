@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.19.0 — 2026-12-13
+
+- Add NES Asset Studio: parse bounded iNES/NES 2.0, inspect mapper/CHR/PRG, decode CHR tiles and edit palette groups; export raw CHR and PNG, append editable 8×8 frames.
+- Import full PPU snapshots, separate CHR, nametable and palette dumps; preserve per-quadrant background attributes, deduplicate colored tiles, export Tiled ZIP and import editable Tile Map.
+- Import APU register-write traces with approximate PCM playback/WAV, extract tonal notes into MIDI Studio, decode explicitly selected DPCM ranges in PRG and import short audio clips into SFX Studio.
+- Source ROMs and captures are transient; imported resources persist in project files. No bundled ROMs, mapper emulation or automatic game-specific PRG music/map extraction.
+- Add original synthetic NES demo, RU/EN interface, validation and browser tests.
+
 ## v3.18.0 — 2026-12-13
 
 - Add MIDI Studio Pro: bounded SMF 0/1 import/export, tempo map and UART conversion, Piano Roll, track editing, initial channel/GM controls, browser playback, 16-channel monitor, undo/redo, original demo.

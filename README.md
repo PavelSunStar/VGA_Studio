@@ -222,7 +222,34 @@ VGA Studio is distributed under the [MIT License](LICENSE).
 **Author:** [PavelSunStar](https://github.com/PavelSunStar)
 
 
-### MIDI Studio Pro (v3.18.0)
+### NES Asset Studio (v3.19.0) / Импорт ресурсов NES
+
+Open **NES Studio** to inspect your own homebrew ROMs and other resources you have permission to edit. Nothing is uploaded; the original ROM remains unchanged. The tool imports assets rather than recreating or running any existing game.
+
+- **CHR graphics:** iNES and NES 2.0 headers (including trainer, mapper/submapper, CHR/PRG size and CHR offset; max 32 MiB), raw CHR files (multiple of 16 bytes). Browse 4 KiB banks of up to 256 8×8 2bpp tiles, choose/edit a four-color group, optionally make index 0 transparent for sprites, export PNG/raw CHR or append editable frames to the project. The selected RGB palette is approximate; CHR data itself contains no colors.
+- **Tile maps:** load a full linear 16 KiB PPU address-space dump ($0000–$3FFF), or separate 1 KiB nametable, 32-byte palette RAM and CHR. Select nametable and background CHR bank manually; the editor reconstructs a 32×30 map, decodes 16×16-pixel attribute quadrants, and deduplicates identical colored tile variants. PNG and Tiled ZIP exports include the map and tileset. Import into Tile Map requires enough of the existing 256 sprite slots; collision data is not available in a PPU snapshot. Use an empty project for a full bank.
+- **APU audio:** input is a JSON trace of writes to the base APU registers, not arbitrary emulator logs. Download the built-in template for the exact format. Render a chosen excerpt as 22,050 Hz mono WAV, preview, or send up to 10 seconds to SFX Studio. Convert approximate tonal notes of both pulse channels and triangle to MIDI Studio. MIDI quantizes pitches to semitones and uses approximate instrument programs; it does not reproduce noise, DPCM or pitch/volume automation. APU rendering is simplified and not cycle-accurate; sweep, envelopes, length/linear counters, DMC and expansion audio are not emulated.
+- **DPCM:** decode a manually identified PRG-relative byte offset, length (1–4081), clock, rate index (0–15) and initial DAC level (0–127). The offset is not a CPU address. Unmapped ROM scanning cannot identify sample boundaries reliably; listen and verify. Export WAV or add to SFX Studio.
+- CHR-RAM requires a runtime dump. ROM-specific compressed level data and music drivers in PRG cannot be generically recovered without emulation or knowledge of the format. This release does not run ROMs, capture emulator state automatically, extract NSF music automatically or reconstruct OAM sprites. Snapshot mapping and audio captures must be supplied by the user.
+- Original ROMs and raw dumps are transient (no project upload or storage); imported image frames/maps/music/sounds use the established project and recovery formats.
+
+Example trace (absolute milliseconds, addresses and values decimal or prefixed hex; sorted writes, max 60 s and 50,000 writes):
+
+```json
+{"schema":"VGA-NES-APU-Trace","version":1,"clock":"NTSC","durationMs":500,"writes":[
+  {"ms":0,"addr":"0x4015","value":1},
+  {"ms":0,"addr":"0x4000","value":"0xBF"},
+  {"ms":0,"addr":"0x4002","value":253},
+  {"ms":0,"addr":"0x4003","value":0},
+  {"ms":400,"addr":"0x4015","value":0}
+]}
+```
+
+**По-русски:** загрузите NES ROM и выберите банк CHR. Для уровней используйте дамп PPU или набор CHR + Nametable + Palette. Для музыки и звуков используйте APU trace в указанном формате (из отладчика/эмулятора) либо известный диапазон DPCM в PRG. В проект добавляются редактируемые ресурсы; исходный ROM не сохраняется. Автоматический поиск форматов карт и музыки внутри произвольного PRG пока не реализован.
+
+[Original isolated demo](https://pavelsunstar.github.io/VGA_Studio/VGA_Studio.html?demo=nes) — generated CHR, PPU and APU fixture; no commercial ROM assets. Technical references: [NES 2.0](https://www.nesdev.org/wiki/NES_2.0), [pattern tables](https://www.nesdev.org/wiki/PPU_pattern_tables), [PPU memory map](https://www.nesdev.org/wiki/PPU_memory_map), [APU](https://www.nesdev.org/wiki/APU).
+
+## MIDI Studio Pro (v3.18.0)
 
 Open **MIDI Studio** on the toolbar or open a music resource from Asset Manager. Import Standard MIDI File type 0 or 1 (PPQN timing), create tracks and notes on the Piano Roll, move notes, edit tick/length/pitch/velocity, change the initial tempo, choose one of 128 General MIDI instruments, set initial channel volume/pan, preview and monitor all 16 channels. Song data and edits are saved in the project and recovery snapshot.
 
