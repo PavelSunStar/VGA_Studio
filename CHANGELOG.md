@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.22.0 — 2026-12-13
+
+- Add Scroll Map Capture to NES Capture: pre-render PPU scroll, horizontal/vertical unwrapping across nametable boundaries, manual tile placement, crop and configurable auto sampling.
+- Stitch background tiles without sprites, deduplicate exact variants, highlight conflicts, keep first/latest, undo, show holes and size/variant limits.
+- Export map PNG/Tiled ZIP or import editable Tile Map and source tiles. Original scrolling homebrew demo, RU/EN, core and real Chromium tests. Split/raster effects and hidden game maps are not fully recoverable; project format unchanged.
+
 ## v3.21.0 — 2026-12-13
 
 - Add MetaSprite Studio to NES Capture: screen/slot selection, spatial auto-grouping, anchor selection, transparent compositing and live component preview.

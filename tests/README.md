@@ -21,8 +21,10 @@ node tests/midi_studio_smoke.cjs
 node tests/nes_studio_smoke.cjs
 node tests/capture_core.cjs
 node tests/meta_core.cjs
+node tests/scroll_core.cjs
 node tests/capture_smoke.cjs
 node tests/meta_smoke.cjs
+node tests/scroll_smoke.cjs
 ```
 
 - `test_release.cjs`: workspace lifecycle, mocked IndexedDB recovery transactions (including conflict and quota failure), menu actions, mask previews and unchanged binary data, demo URL isolation, and empty workspace.
@@ -57,3 +59,5 @@ The browser test does not require a physical ESP32. Hardware rendering and timin
 - `capture_core.cjs`: executes the original homebrew ROM in the bundled emulator; asserts screen pixels, CHR-RAM, live OAM, flip handling, mapper validation, PCM and APU trace. `capture_smoke.cjs`: real Worker, ROM file chooser, step/run/pause, OAM and screenshot exports, editable sprite import, recording/WAV/trace, NES Audio and map transfer, English UI and isolated demo.
 
 - `meta_core.cjs`: live original homebrew OAM composite, alpha, anchor-relative geometry, overlapping components, spatial group and frame dedup, timing and atlas bounds. `meta_smoke.cjs`: real Web Worker, manual/auto selection, stepping, animation recording, ZIP manifest and PNG, editable group, recovery and bilingual demo.
+
+- `scroll_core.cjs`: original scrolling ROM, actual PPU registers, wrap and two-axis nametable seams, cropped viewport, consistency of overlaps, conflicts, undo, holes and atomic bounds. `scroll_smoke.cjs`: real worker, manual/auto capture, undo, ZIP contents, editable map import, persistence, EN and isolated scrolling demo.
