@@ -8609,11 +8609,11 @@ async function nesImportMAP(){
  const map=tileCreateMap(++tileSerial,name,32,30,8,8);map.refs=frames.map(f=>f.refKey);map.layers[0].cells.set(m.cells);tileMaps.push(map);tileActiveId=map.id;nesCloseAfter(nesT('Карта и её тайлы добавлены.','Map and tiles imported.'));openTileEditor();
 }
 async function nesTiledExport(){
- const m=nesMapResult;if(!m)throw Error('No map.');const a=nesAtlas(m.variants),zip=new JSZip(),name='NES_Map';
+ const m=nesMapResult;if(!m)throw Error('No map.');const a=nesAtlas(m.variants),name='NES_Map';
  const doc={type:'map',version:'1.10',tiledversion:'1.10.2',orientation:'orthogonal',renderorder:'right-down',width:32,height:30,tilewidth:8,tileheight:8,infinite:false,nextlayerid:2,nextobjectid:1,
  layers:[{type:'tilelayer',id:1,name:'Background',width:32,height:30,x:0,y:0,opacity:1,visible:true,data:Array.from(m.cells)}],
  tilesets:[{firstgid:1,name:'NES tiles',image:'tiles.png',imagewidth:a.c.width,imageheight:a.c.height,tilewidth:8,tileheight:8,columns:a.cols,tilecount:m.variants.length,margin:0,spacing:0}]};
- zip.file('map.tmj',JSON.stringify(doc,null,2));zip.file('tiles.png',await (await canvasPNG(a.c)).arrayBuffer());zip.file('map.png',await (await canvasPNG($('nesMapCanvas'))).arrayBuffer());download(await zip.generateAsync({type:'blob'}),name+'.zip');nesStatus('Tiled ZIP · '+m.variants.length+' tiles');
+ const files=[{name:'map.tmj',data:new TextEncoder().encode(JSON.stringify(doc,null,2))},{name:'tiles.png',data:new Uint8Array(await (await canvasPNG(a.c)).arrayBuffer())},{name:'map.png',data:new Uint8Array(await (await canvasPNG($('nesMapCanvas'))).arrayBuffer())}];download(zipStored(files),name+'.zip');nesStatus('Tiled ZIP · '+m.variants.length+' tiles');
 }
 function nesStopAudio(){if(nesAudioNode){try{nesAudioNode.stop();}catch{}nesAudioNode=null;}}
 async function nesPlayAudio(){if(!nesPCM)return;nesStopAudio();const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('Web Audio unavailable.');nesAudioCtx??=new C();await nesAudioCtx.resume();if(!$('nesDialog').open)return;const b=nesAudioCtx.createBuffer(1,nesPCM.length,22050);b.getChannelData(0).set(nesPCM);const n=nesAudioCtx.createBufferSource();n.buffer=b;n.connect(nesAudioCtx.destination);nesAudioNode=n;n.onended=()=>{if(nesAudioNode===n)nesAudioNode=null;};n.start();}
