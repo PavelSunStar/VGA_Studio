@@ -74,5 +74,28 @@ function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buf
 
  await run('buildExport("arduino")');const zbuf=Buffer.from(await downloads.at(-1).data.arrayBuffer());const z=await JSZip.loadAsync(zbuf);assert(z.file('VGA_Studio_Test/VGA_Studio_Test.ino'));assert(z.file('VGA_Studio_Test/src/vga_rig.cpp'));assert(z.file('VGA_Studio_Test/src/vga_assets.c'));assert(result.manifest.nativeRuntime.rigTriangles>0);assert(result.manifest.nativeRuntime.rigScratch>0);console.log('NEW RIG',result.manifest.nativeRuntime);
  
+ // Compile the exact exported C/C++ runtime and compare animated tile RGB565 output with browser-side sampling.
+ const animFixture=run(`(()=>{const colors=[0xf800,0x001f,0xffe0],frames=colors.map((_,i)=>({w:1,h:1,global:i,refKey:(i+1)+'/single'}));
+ const src={p:{frames},frames:frames.map((f,i)=>({...f,raw:Uint8Array.of(colors[i]&255,colors[i]>>8)})),fmt:565,palette:null,mask:0x07e0};
+ const g={id:7,name:'TREE',fps:10,mode:'loop',refs:frameRefs([0,1,2],frames)},m=tileCreateMap(2,'Animated',6,1,1,1);
+ const first=tileSlot(m,frames[0].refKey),last=tileSlot(m,frames[1].refKey);m.layers[0].cells.fill(first);m.layers[0].cells[5]=last;
+ m.animated=[{key:frames[0].refKey,groupId:g.id,rate:200,phase:1,stagger:true},{key:frames[1].refKey,groupId:g.id}];
+ const res={groups:[g],maps:[m],rigs:[],fx:[],sounds:[],soundRules:[],palettes:{banks:[],cycles:[],locks:[],serial:0,activeId:null},names:new Map(),getPCM:()=>[]};
+ const pack=buildPack(src,res,buildDefaults()),section=pack.sections.find(s=>s.tag==='TANI'),d=pack.bytes;
+ if(d[section.offset+6]!==6||d[section.offset+7]!==129||d[section.offset+18]!==0||d[section.offset+19]!==0)throw Error('Incorrect TANI extension');
+ const expected=[];for(const ms of [0,50,100,150,200,1234567890123]){
+   const lookup=tileAnimLookup(m,ms,(id,t)=>levelTileSequence(g,[0,1,2],t));for(let x=0;x<6;x++)expected.push(colors[tileAnimAt(lookup,m.refs[m.layers[0].cells[x]-1],x,0).frame].toString(16).padStart(4,'0'));
+ }
+ return {bytes:d,expected:expected.join(' ')};})()`);
+ const path=require('node:path'),cp=require('node:child_process'),dir=fs.mkdtempSync(path.join(__dirname,'.native-tile-'));
+ try{
+  fs.writeFileSync(path.join(dir,'fixture.bin'),Buffer.from(animFixture.bytes));
+  for(const [file,key] of [['vga_pack.h','BUILD_C_HEADER'],['vga_pack.c','BUILD_C_SOURCE'],['vga_runtime.h','RUNTIME_HEADER'],['vga_runtime.cpp','RUNTIME_SOURCE']])fs.writeFileSync(path.join(dir,file),run(key));
+  cp.execFileSync('gcc',['-std=c11','-O2','-c','vga_pack.c','-o','vga_pack.o'],{cwd:dir,stdio:'inherit'});
+  cp.execFileSync('g++',['-std=c++11','-O2','-I.',path.join(__dirname,'native_animated_tile.cpp'),'vga_runtime.cpp','vga_pack.o','-o','native_tile'],{cwd:dir,stdio:'inherit'});
+  const actual=cp.execFileSync(path.join(dir,'native_tile'),[path.join(dir,'fixture.bin')],{encoding:'utf8'}).trim();
+  assert.equal(actual,animFixture.expected);console.log('PASS: compiled native animated tile timing matches JavaScript (speed, phase, stagger, legacy)');
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+
  console.log('PASS: real world demo, native poses, Arduino export');
 })().catch(e=>{console.error(e);process.exitCode=1});

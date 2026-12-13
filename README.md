@@ -55,6 +55,16 @@ The frame editor now supports up to 16 full-size RGBA layers per frame. Add, dup
 
 Only normal source-over blending is supported in this release. Locked or hidden active layers cannot be painted; merge down is restricted to two visible/unlocked layers. Flattening removes hidden layers after confirmation. Layers are local to each frame, not yet synchronized across an animation timeline. The optional layer records accompany the existing flattened RGBA record; older versions can render that composite but do not preserve layer editability when resaving.
 
+## Animated Tiles Pro / Живые тайлы
+
+Open **Tile Map → Animated Tiles Pro**. Select a sprite in the tile library; choose an existing animation group or create a named group from ordered frame numbers (e.g. 1-4, 3, 2), FPS and playback mode. Bind or update the base tile, then paint it on any graphic layer. The entire cell is rendered from the current animation frame. Loop, ping-pong, once, per-step durations and mirroring use the existing animation group.
+
+Adjust a binding independently using 25–400% speed, a phase shift in 100 ms increments (0–12,700 ms) and optional deterministic staggering by cell coordinate. The rule affects copies on all layers of the active map, without altering collisions or duplicating sprites. Live map/camera preview, frame strip, restart, pause/resume and time scrubbing (first 10 seconds) are available. Bindings support map undo/redo; creating an animation group creates a separate project asset. Click **Animated background demo** to open a separate editable original courtyard with swaying trees, waving banners, cheering spectators and torches, without modifying the current project/recovery.
+
+The existing VGAP v1 `TANI` table retains its 12-byte stride. Bytes 6 and 7 store a rate code and phase/stagger flags (both zero for existing timing); the updated Arduino/native runtime uses the same integer timing as Game Preview. Earlier runtimes read the pack but ignore the new speed/phase settings. Standalone map headers include companion rate/phase/stagger arrays when needed; custom consumers must apply them. Use `.vgaproject` for all animation bindings; Tiled exchange remains static. Large animated scenery still uses one map cell per animated tile; independent multi-cell props and path motion are future work.
+
+Выбери базовый тайл, создай группу или выбери существующую, назначь скорость и фазу, затем рисуй по карте. Разные копии одного дерева могут двигаться независимо без дублирования графики. Демо живого фона открывается в отдельной вкладке. Для новых параметров на ESP32 используй экспорт из текущего Build Studio.
+
 ## Tile Map Pro / Редактор уровней
 
 Open **Tile Map**. The map editor supports square/round brushes (1–9 cells), lines, filled/outlined rectangles, fill, pick, and rectangular selection. Copy, cut, paste and move regions on the active layer or collision plane; clipboard tile references remain stable across maps. Paste can skip empty cells. Moves and pastes must fit within the map. Undo/redo groups each completed operation.

@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.16.0 — 2026-12-13
+
+- Expand Animated Tiles with direct animation-group creation, preview strip, playback/pause/restart/scrub, independent rate and phase per rule and deterministic per-cell staggering.
+- Render the same settings in Tile Map, its 320 × 240 camera preview, Game Preview and the generated C/C++ runtime.
+- Preserve the existing project and pack schemas, using reserved TANI bytes; add timing arrays to standalone map headers.
+- Add an isolated original animated courtyard demo with four kinds of background animation.
+- Add bilingual UI, validation, browser regression and a compiled native RGB565 parity test.
+
 ## v3.15.0 — 2026-12-13
 
 - Add sized square/round tile brushes, lines, outlined rectangles, rectangular selection, stable clipboard, overlap-safe movement and grouped undo/redo.

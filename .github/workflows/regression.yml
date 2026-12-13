@@ -26,3 +26,4 @@ jobs:
       - run: node tests/animation_pro_smoke.cjs
       - run: node tests/palette_pro_smoke.cjs
       - run: node tests/tile_pro_smoke.cjs
+      - run: node tests/animated_tiles_smoke.cjs
