@@ -41,7 +41,7 @@ function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buf
 for(let i=0;i<150&&!run('recoveryReady');i++)await pause(20);
 assert(run('recoveryReady'));assert.equal(run('items.length'),1);assert(run('workspaceIdle()'));console.log('PASS boot + recovery init');
 els.menuFile.click();assert.equal(els.menuFileList.hidden,false);els.menuView.click();assert.equal(els.menuFileList.hidden,true);assert.equal(els.menuViewList.hidden,false);console.log('PASS menus');
-run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.12.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
+run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.13.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
 run("$('width').value=80;resizeBy('width')");assert.equal(run('items[0].t.w'),80);await run('restoreRecovery()');assert.equal(run('items[0].t.w'),160);console.log('PASS restore snapshot');
 run("$('width').value=96;resizeBy('width')");savedRecord={...savedRecord,id:'other-tab'};assert.equal(await run('recoveryCheckpoint(true)'),false);assert(run('recoveryConflict'));assert.equal(savedRecord.id,'other-tab');console.log('PASS conflict protection');
 await run('restoreRecovery()');assert(!run('recoveryConflict'));
@@ -102,5 +102,28 @@ const invalid=JSON.parse(JSON.stringify(ld));invalid.sources[0].studioFrames[0].
 const incons=JSON.parse(JSON.stringify(ld));incons.sources[0].studioFrames[0].layers[1].opacity=0;sandbox.incons=incons;await assert.rejects(run('prepareProjectLoad(incons)'),/Слои не совпадают/);
 run('studioLayerSelect(1);studioLayerMerge()');assert.equal(run('studioDraft.layers.length'),1);assert.equal(run('studioComposite()[0]'),128);run('studioHistory(false)');assert.equal(run('studioDraft.layers.length'),2);
 console.log('PASS layer compositing, visibility/lock, editing, metadata, memory budget, undo, merge and project round trip');
+// Timeline occurrences use stable references, independent copies, and exact timing.
+assert(run(`(()=>{const f=[{refKey:'1/single',global:0,w:8,h:8},{refKey:'2/single',global:1,w:8,h:8}],g={refs:[{key:'2/single',original:2,durationMs:100},{key:'1/single',original:1,durationMs:200},{key:'2/single',original:2,durationMs:300}]},e=studioTimelineEntries(f,g);
+if(e.length!==3||e[0].frame!==e[2].frame||e[1].frame.global!==0)return false;
+const a=studioTLAdvance(e,12,'loop',{pos:0,dir:1,acc:0},301);if(a.pos!==2||a.acc!==1)return false;
+const b=studioTLAdvance(e,12,'pingpong',{pos:2,dir:1,acc:0},300);if(b.pos!==1||b.dir!==-1)return false;
+const c=studioTLAdvance(e,12,'once',{pos:2,dir:1,acc:0},300);if(!c.done||c.pos!==2)return false;
+return studioTimelineEntries(f,{refs:[{key:'9/single',original:9}]})[0].frame===null;})()`));
+run(`studioLayerSelect(1);studioTLToggle(true);$('studioTLGroupName').value="FLIGHT";studioTLNewGroup()`);
+const firstTimelineKey=run('studioDraft.key');assert.equal(run('studioTLGroup().refs[0].key'),firstTimelineKey);
+const firstTimelinePixels=run('studioComposite()[0]');
+await run('studioTLCreateFrame(false)');assert.equal(run('studioTLGroup().refs.length'),2);assert.notEqual(run('studioDraft.key'),firstTimelineKey);
+const duplicatedTimelineKey=run('studioDraft.key');assert.equal(run('studioDraft.layers.length'),2);assert.equal(run('studioComposite()[0]'),firstTimelinePixels);
+run('studioLayerSelect(1);studioPixelEdit(p=>p.set([0,255,0,255],0));studioTLJump(0)');assert.equal(run('studioDraft.key'),firstTimelineKey);assert.equal(run('studioComposite()[0]'),firstTimelinePixels);
+run(`studioTLJump(1);$('studioTLDuration').value=240;$('studioTLEvent').value="THRUST";studioTLStepChange()`);assert.equal(run('studioTLGroup().refs[1].durationMs'),240);assert.equal(run('studioTLGroup().refs[1].event'),'THRUST');
+await run('studioTLCreateFrame(true)');assert.equal(run('studioDraft.layers.length'),2);assert(run('studioComposite().every(v=>v===0)'));assert.equal(run('studioTLGroup().refs.length'),3);
+const blankTimelineKey=run('studioDraft.key'),itemCount=run('items.length');
+run('studioTLEditStep("copy");studioTLEditStep("move",3,2)');assert.equal(run('items.length'),itemCount);assert.equal(run('studioTLGroup().refs.filter(r=>r.key===studioDraft.key).length'),2);
+run('studioTLEditStep("remove")');assert.equal(run('studioTLGroup().refs.length'),3);assert.equal(run('items.length'),itemCount);
+assert.equal(run('animationExportData([studioTLGroup()],plan.frames)[0].steps[1].durationMs'),240);
+const tdoc=await run('makeProjectDocument({quiet:true})');sandbox.tdoc=tdoc;const tprep=await run('prepareProjectLoad(tdoc)');sandbox.tprep=tprep;run('studioClose();commitProjectLoad(tprep)');
+assert.equal(run('animationGroups.find(g=>g.name==="FLIGHT").refs.length'),3);assert.equal(run('plan.frames.find(f=>f.refKey==="'+duplicatedTimelineKey+'").studio.layers.length'),2);
+assert(run('plan.frames.find(f=>f.refKey==="'+blankTimelineKey+'").studio.layers.every(l=>l.pixels.every(v=>v===0))'));
+console.log('PASS timeline timing modes, stable references, layer duplication, blank frames, step metadata and project round trip');
 console.log('ALL WORKSPACE TESTS PASSED');
 })().catch(e=>{console.error(e);process.exitCode=1});

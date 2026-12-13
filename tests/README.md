@@ -12,6 +12,7 @@ node tests/language_smoke.cjs
 node tests/asset_manager_smoke.cjs
 node tests/pixel_editor_smoke.cjs
 node tests/layer_studio_smoke.cjs
+node tests/animation_pro_smoke.cjs
 ```
 
 - `test_release.cjs`: workspace lifecycle, mocked IndexedDB recovery transactions (including conflict and quota failure), menu actions, mask previews and unchanged binary data, demo URL isolation, and empty workspace.
@@ -25,6 +26,8 @@ node tests/layer_studio_smoke.cjs
 - `pixel_editor_smoke.cjs`: blank canvas creation, exact pixels for shapes and symmetry, selection/move, copy/cut/paste, outline, hardware color quantization, PNG download, recovery, bilingual controls and catalog integration.
 
 - `layer_studio_smoke.cjs`: layer creation, editing, opacity, visibility, locking, order, duplication/deletion, flattened RGB565 export, merge/flatten, undo, recovery and bilingual controls.
+
+- `animation_pro_smoke.cjs`: frame editor timeline, group creation, independent layered duplicates, blank layers, automatic apply/navigation, mirrored Onion Skin isolation, per-step timing/events/flips, repeated references, playback and project recovery.
 
 Optional: `VGA_TEST_PROJECT=/path/to/reference.vgaproject node tests/test_release.cjs` tests legacy compatibility with the author's local 21-frame, 8-group reference project. That private fixture is not included in the repository.
 

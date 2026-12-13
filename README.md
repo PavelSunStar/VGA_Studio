@@ -55,6 +55,18 @@ The frame editor now supports up to 16 full-size RGBA layers per frame. Add, dup
 
 Only normal source-over blending is supported in this release. Locked or hidden active layers cannot be painted; merge down is restricted to two visible/unlocked layers. Flattening removes hidden layers after confirmation. Layers are local to each frame, not yet synchronized across an animation timeline. The optional layer records accompany the existing flattened RGBA record; older versions can render that composite but do not preserve layer editability when resaving.
 
+## Animation Pro / Временная шкала
+
+Open **Frame editor → Timeline**. A timeline under the drawing canvas shows frame thumbnails and the layer stack of each frame. Select a named animation group or browse all project frames. Create a group from the current frame, append existing references, create a transparent frame, duplicate a frame with independent pixel/layer data, repeat a step without duplicating an asset, reorder by arrows or drag-and-drop, and remove a step without deleting its sprite. When switching frames with the timeline open, the editor applies the current draft automatically; failed Apply prevents the switch.
+
+- Per-occurrence timing (0 = group FPS), events, X/Y flips, group FPS and loop/once/ping-pong.
+- Separate live RGBA preview at a consistent pivot-aligned scale, while the drawing canvas stays on the current frame.
+- Onion Skin uses tinted previous/next silhouettes, adjustable opacity, pivot alignment, and relative step mirroring. Overlay pixels are never included in the saved sprite or PNG.
+- New frames append independent PNG sources and stable sprite IDs. Blank frames inherit dimensions, palette range, pivot and layer properties but not pixels/hitboxes/trim. Duplicates preserve pixels, layers, pivot, hitboxes, trim and palette range. A new occurrence uses the group's default duration and no event.
+- Layer cells are indexed by position in each independent frame, not linked cels. The timeline is paginated (16 steps/page) for larger projects; the existing 256-sprite and 1024-occurrence limits remain. Removing a step leaves its sprite in the project.
+
+Все группы, порядок, длительности, события, новые кадры и редактируемые слои сохраняются в существующем формате .vgaproject. Встроенное окно воспроизводит RGBA-черновик, а прежний проигрыватель показывает результат аппаратной конвертации и поддерживает звук.
+
 ## Why this project?
 
 Creating graphics for an embedded system is different from drawing for a desktop computer. A small display, limited SRAM/PSRAM, flash storage, and a real-time rendering loop all impose constraints.

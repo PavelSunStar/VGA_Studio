@@ -23,3 +23,4 @@ jobs:
       - run: node tests/asset_manager_smoke.cjs
       - run: node tests/pixel_editor_smoke.cjs
       - run: node tests/layer_studio_smoke.cjs
+      - run: node tests/animation_pro_smoke.cjs
