@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.21.0 — 2026-12-13
+
+- Add MetaSprite Studio to NES Capture: screen/slot selection, spatial auto-grouping, anchor selection, transparent compositing and live component preview.
+- Record aligned animation at sampled NTSC cadence; exact deduplication and repeated-frame duration merging. Paused timeline, sheet ZIP and editable sprite/animation group import with stable pivot.
+- Original animated homebrew fixture; core and Chromium regression covering grouping, geometry, timings, project recovery and EN localization. No changes to project format.
+
 ## v3.20.0 — 2026-12-13
 
 - Add NES Emulator Capture: locally bundled JSNES 2.0.0 in a dedicated Worker, paused/run/step/reset, keyboard controller and optional live sound.
