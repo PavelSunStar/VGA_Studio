@@ -55,6 +55,16 @@ The frame editor now supports up to 16 full-size RGBA layers per frame. Add, dup
 
 Only normal source-over blending is supported in this release. Locked or hidden active layers cannot be painted; merge down is restricted to two visible/unlocked layers. Flattening removes hidden layers after confirmation. Layers are local to each frame, not yet synchronized across an animation timeline. The optional layer records accompany the existing flattened RGBA record; older versions can render that composite but do not preserve layer editability when resaving.
 
+## Tile Map Pro / Редактор уровней
+
+Open **Tile Map**. The map editor supports square/round brushes (1–9 cells), lines, filled/outlined rectangles, fill, pick, and rectangular selection. Copy, cut, paste and move regions on the active layer or collision plane; clipboard tile references remain stable across maps. Paste can skip empty cells. Moves and pastes must fit within the map. Undo/redo groups each completed operation.
+
+The minimap centers the scrollable workspace on click/drag. Enable the 320 × 240 camera preview to inspect layer parallax; duplicate a graphic layer or use its parallax presets. The existing 16-mask Auto Tile rule now has a visual N/E/S/W mask selector and a layer-wide retile action. Generate solid, one-way or hazard collisions from occupied cells in the selected region or whole active graphic layer; optionally clear empty cells. Existing ESP32 collision types and pack formats remain unchanged.
+
+**Tiled exchange:** export a ZIP containing `map.tmj`, `tiles.png`, and `collision.png` (converted RGBA atlas and collision data). Extract the ZIP before opening the map in Tiled or importing its TMJ into VGA Studio. Import finite orthogonal JSON maps (at most 256 × 256 cells, eight graphic layers, uncompressed GID arrays, embedded single atlas and optional VGA collision tileset). Import and slice the source artwork first; VGA-exported maps use stable resource keys, while external maps require explicit GID-to-frame-order matching. Unsupported rotations/reflections, offsets, groups, external TSX and non-grid rectangular objects are rejected. The project's original sprites, autotile/animation rules and game logic remain in `.vgaproject`, not in the Tiled exchange file.
+
+Новые кисти, линии, контуры, выделение, копирование, мини-карта, камера 320×240, визуальная настройка Auto Tile и автоколлизии доступны в Tile Map. JSON-обмен с Tiled ограничен конечными ортогональными картами; исходную графику нужно заранее добавить и нарезать. Для полного сохранения проекта используйте `.vgaproject`. Новые физические типы коллизий пока не добавлены.
+
 ## Palette Studio Pro / Палитры RGB565
 
 Open **IDX · 8 → Palette Studio Pro**. Click a slot or Shift-click a second slot to select an inclusive color range; use the numeric endpoints or Frame range (an automatic allocation selects one contiguous free run). Select gradient endpoints A/B to interpolate in RGB565, replace exact A with B, reverse the editable slots, or copy/paste palette words starting at the selected range. Bulk edits skip the transparency index and optionally skip quantization locks. Undo/Redo (up to 32 changes per dialog session) affects working LUT edits, not renames, bank creation or requantization.
