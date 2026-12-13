@@ -17,6 +17,7 @@ node tests/palette_pro_smoke.cjs
 node tests/tile_pro_smoke.cjs
 node tests/animated_tiles_smoke.cjs
 node tests/scene_studio_smoke.cjs
+node tests/midi_studio_smoke.cjs
 ```
 
 - `test_release.cjs`: workspace lifecycle, mocked IndexedDB recovery transactions (including conflict and quota failure), menu actions, mask previews and unchanged binary data, demo URL isolation, and empty workspace.
@@ -45,3 +46,5 @@ Optional: `VGA_TEST_PROJECT=/path/to/reference.vgaproject node tests/test_releas
 The browser test does not require a physical ESP32. Hardware rendering and timing still need separate on-device validation.
 
 - `scene_studio_smoke.cjs`: scene editor hierarchy, properties, path sampling, undo/redo, project recovery, English UI and isolated demo. `test_runtime.cjs` also compiles `native_scene_decor.cpp` and compares exported DECO rendering against JS motion, rate/phase, Z and visibility.
+
+- `midi_fixture.cjs`: original synthetic SMF 1 sequence with a tempo change, running status and SysEx. `test_release.cjs` verifies exact event timing, round trip, validation, edits and project persistence; `test_runtime.cjs` compiles both exported headers against the public event layouts. `midi_studio_smoke.cjs` tests import, piano-roll pointer editing, Undo/Redo, channel controls, downloads, Web Audio, recovery, bilingual interface and isolated demo.

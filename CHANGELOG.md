@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.18.0 — 2026-12-13
+
+- Add MIDI Studio Pro: bounded SMF 0/1 import/export, tempo map and UART conversion, Piano Roll, track editing, initial channel/GM controls, browser playback, 16-channel monitor, undo/redo, original demo.
+- Save editable songs in project/recovery and register music resources in Asset Manager. Include independent MIDI_Player headers in Build Studio ZIP exports.
+- Export `MidiEvent` absolute ms and `MidiDeltaEvent` relative µs, plus standalone Arduino IDE test ZIP for the installed MIDI_Player v1.4.0 library.
+- Add synthetic MIDI reader, timing, C++ event ABI and Chromium editor regression tests. No hardware validation claimed.
+
 ## v3.17.0 — 2026-12-13
 
 - Introduce Scene Studio Pro: shared level hierarchy, free pixel-positioned decorations and grid-based game objects, inspector, scaling, mirroring, visibility, layer and Z order, motion path, time scrubbing and camera preview.
