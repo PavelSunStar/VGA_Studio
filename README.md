@@ -45,7 +45,15 @@ Create blank transparent or solid-color images up to 2048 × 2048 (File → New 
 - RGB332/RGB565 color snapping, draft pixel-memory estimate and RGBA PNG export.
 - Keyboard shortcuts, independent undo/redo, and preservation of the original source image; Apply commits the edited frame to the project.
 
-Новый холст, инструменты рисования, симметрия, выделение, перенос, обводка, привязка к RGB332/RGB565 и PNG-экспорт доступны на русском и английском. Слои рисования пока не добавлены: редактор работает с одним RGBA-кадром. Indexed8 назначает индексы при конвертации, не при рисовании. Буфер обмена внутренний, а трансформации пикселей не изменяют pivot и hitbox автоматически.
+Новый холст, инструменты рисования, симметрия, выделение, перенос, обводка, привязка к RGB332/RGB565 и PNG-экспорт доступны на русском и английском. Indexed8 назначает индексы при конвертации, не при рисовании. Буфер обмена внутренний, а трансформации пикселей не изменяют pivot и hitbox автоматически.
+
+## Layer Studio / Слои
+
+The frame editor now supports up to 16 full-size RGBA layers per frame. Add, duplicate, rename, reorder, hide, lock, set opacity, merge down or flatten visible layers. Drawing, selection, outline and clipboard target the active layer; the eyedropper, preview, Auto Trim and PNG export use the composite. Undo/redo includes layers and their properties.
+
+Слои сохраняются вместе с проектом, исходное изображение не меняется. При экспорте в RGB332, RGB565 или Indexed8 используется сведённый кадр: отдельные слои не нужны микроконтроллеру. Старые однослойные проекты поддерживаются. Лимит правок 64 МиБ включает данные всех слоёв и сведённые кадры; редактор показывает этот объём отдельно от памяти экспортируемого спрайта.
+
+Only normal source-over blending is supported in this release. Locked or hidden active layers cannot be painted; merge down is restricted to two visible/unlocked layers. Flattening removes hidden layers after confirmation. Layers are local to each frame, not yet synchronized across an animation timeline. The optional layer records accompany the existing flattened RGBA record; older versions can render that composite but do not preserve layer editability when resaving.
 
 ## Why this project?
 

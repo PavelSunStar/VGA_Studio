@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.12.0 — 2026-12-13
+
+- Add per-frame editable layers: create, duplicate, rename, reorder, hide, lock, opacity, merge down, flatten.
+- Composite previews, color picker, Auto Trim and PNG export; active-layer drawing and selection.
+- Keep source images and legacy flattened records; optional validated layer data in project files and recovery. Existing ESP32 binary exports still contain only composited sprites.
+- Layer-aware undo, separate memory totals, RU/EN controls and real-browser regression.
+
 ## v3.11.0 — 2026-12-13
 
 - Add blank image creation with transparent/solid backgrounds and common ESP32 screen and sprite sizes.
