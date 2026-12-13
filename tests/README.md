@@ -71,3 +71,5 @@ The browser test does not require a physical ESP32. Hardware rendering and timin
 
 - `apu_core.cjs`: five actual DAC streams including synthetic DMC, original PCM equality, mute/gain/solo, fade and crop, malformed settings and live ROM capture.
 - `apu_smoke.cjs`: five visible mixer lanes, NSF worker stream, solo/mute/gain/trim, preview, WAV/ZIP downloads, SFX import/recovery, ROM capture and isolated bilingual demo.
+
+V3.25.0 APU Pro regression extends apu_core.cjs with portable recording roundtrip, corrupt payload rejection, viewport and note lookup, and C header samples; apu_smoke.cjs covers drag crop, zoom/pan, loop, .vgaapu download/import and direct header export.

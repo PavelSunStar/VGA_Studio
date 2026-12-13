@@ -288,12 +288,16 @@ Open **Scene Studio** from the main toolbar or Tile Map. Select a level; add a d
 - Auto-grouping is a spatial heuristic, and animation capture follows slot numbers, not semantic character identity. Stop/reselect if a game reassigns OAM slots. The original executable demo animates one component to demonstrate deduplication. See the Scroll Map Capture, NES Music Studio and APU Channel Studio sections. Use only assets you have permission to edit.
 
 
-## APU Channel Studio (3.24.0)
+## APU Channel Studio Pro (3.25.0)
 
 - Render music in **NES Music Studio** or record a fragment in **NES Capture**, then click **APU Channels**. The same mixer is accessible from the main toolbar. Try [the original five-channel NSF demo](https://pavelsunstar.github.io/VGA_Studio/VGA_Studio.html?demo=apu).
 - An optional pre-mix JSNES APU observer captures actual digital outputs of Pulse 1, Pulse 2, Triangle, Noise and DMC simultaneously with the original PCM. It does not change emulator registers or timing. Five color-coded DAC activity lanes, independent gain, mute/solo, time crop, fade in/out, master gain, preview and peak/clipping metrics.
 - Export each channel or the current mix as mono PCM WAV (22,050 Hz, 16-bit), or a ZIP containing five unity-gain solo WAVs, current mix and settings JSON. Shared crop, master and fades apply to every file. Add a mix/solo up to 10 seconds to SFX Studio as an editable persistent project asset for later C/C++ export.
-- The untouched full mix preserves original emulator PCM. Modified mixes recalculate the nonlinear pulse/TND DAC groups with a DC filter. Solo WAVs are **not additive stems** and settings changes stop playback before refreshing preview. APU sources and mixer settings are transient; imported SFX samples persist. NTSC 2A03 only; the new capture uses up to ~12.62 MiB of extra DAC sample data for 60 seconds. See [NES APU mixer](https://www.nesdev.org/wiki/APU_Mixer) for the nonlinear mixing behavior.
+- The untouched full mix preserves original emulator PCM. Modified mixes recalculate the nonlinear pulse/TND DAC groups with a DC filter. Solo WAVs are **not additive stems** and settings changes stop playback before refreshing preview. APU sources and mixer settings are transient in the main VGA workspace; explicitly save a standalone .vgaapu project to retain them. Imported SFX samples persist in the main project. NTSC 2A03 only; the new capture uses up to ~12.62 MiB of extra DAC sample data for 60 seconds. See [NES APU mixer](https://www.nesdev.org/wiki/APU_Mixer) for the nonlinear mixing behavior.
+
+- **Pro timeline:** click the source waveform to seek, drag to crop, zoom 1–16× and pan the five synchronized channel lanes. Loop plays the selected range; the playhead tracks playback. The three tonal lanes show approximate note names from the available register trace, not exact audio transcription.
+- **Portable recording project:** Save APU / Open APU uses a bounded binary .vgaapu file with original float32 PCM, five uint16 DAC values per sample, validated mixer settings and optional register trace. It does not store the ROM or NSF source and can be reopened independently. Maximum recording duration is still 60 seconds.
+- **C/C++ PCM:** exports the current selection/mix as a signed 16-bit mono array with sample rate and sample count. Use your own ESP32 DAC/I2S player; hardware playback has not been validated.
 
 ## NES Music Studio (3.23.0)
 

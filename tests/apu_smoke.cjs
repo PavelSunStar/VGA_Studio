@@ -15,7 +15,19 @@ const html=fs.readFileSync(path.join(__dirname,'..','VGA_Studio.html')),server=h
  assert(await p.evaluate(()=>acOutput.pcm[0]===0&&acOutput.pcm.at(-1)===0));const [w]=await Promise.all([p.waitForEvent('download'),p.locator('#acWAV').click()]);const wav=await fs.promises.readFile(await w.path());assert.equal(wav.readUInt32LE(24),22050);assert.equal(wav.readUInt32LE(40),44100);
  const [z]=await Promise.all([p.waitForEvent('download'),p.locator('#acZIP').click()]);const zip=await JSZip.loadAsync(await fs.promises.readFile(await z.path()));for(const k of ['pulse1','pulse2','triangle','noise','dmc','mix']){const b=await zip.file(k+'.wav').async('nodebuffer');assert.equal(b.readUInt32LE(40),44100);assert.equal(b.readUInt16LE(34),16);}
  const manifest=JSON.parse(await zip.file('mix.json').async('string'));assert.deepEqual(manifest.settings.levels,[0,0,0,0,.5]);
- await p.locator('#acPlay').click();await p.waitForFunction(()=>acPlaying);await p.locator('#acStop').click();assert(await p.evaluate(()=>!acPlaying));await p.locator('#acSFX').click();assert(await p.evaluate(()=>sfxSounds.length===1&&sfxSounds[0].frames===22050&&sfxSounds[0].name.endsWith('_dmc')));
+ // Timeline selection and project roundtrip in the same UI.
+ await p.locator('#acZoom').selectOption('2');await p.locator('#acPan').fill('500');
+ assert(await p.evaluate(()=>acZoom===2&&acPan===500));
+ const rect=await p.locator('#acTimePlot').boundingBox();await p.mouse.move(rect.x+rect.width*.2,rect.y+20);await p.mouse.down();await p.mouse.move(rect.x+rect.width*.8,rect.y+20,{steps:4});await p.mouse.up();
+ await p.waitForFunction(()=>!acDirty&&Math.abs(acOutput.pcm.length-13230)<5);
+ await p.locator('#acStart').fill('0.25');await p.locator('#acEnd').fill('1.25');await p.waitForFunction(()=>!acDirty&&acOutput.pcm.length===22050);
+ await p.locator('#acLoop').check();await p.locator('#acSeek').fill('16538');
+ const [project]=await Promise.all([p.waitForEvent('download'),p.locator('#acSaveProject').click()]);const recording=await fs.promises.readFile(await project.path());
+ await p.locator('#acReset').click();await p.locator('#acProjectFile').setInputFiles({name:'Lab.vgaapu',mimeType:'application/octet-stream',buffer:recording});
+ await p.waitForFunction(()=>!acBusy&&acZoom===2&&acPan===500&&acCursor===16538);
+ assert(await p.evaluate(()=>acSolo[4]&&acLevels[4]===.5&&$('acLoop').checked&&acOutput.pcm.length===22050));
+ const [header]=await Promise.all([p.waitForEvent('download'),p.locator('#acHeader').click()]);assert((await fs.promises.readFile(await header.path(),'utf8')).includes('22050u'));
+ await p.locator('#acPlay').click();await p.waitForFunction(()=>acPlaying&&acNode.loop);await p.locator('#acStop').click();assert(await p.evaluate(()=>!acPlaying));await p.locator('#acSFX').click();assert(await p.evaluate(()=>sfxSounds.length===1&&sfxSounds[0].frames===22050&&sfxSounds[0].name.endsWith('_dmc')));
  await p.locator('#acClose').click();assert(await p.locator('#nmDialog').isVisible());await p.locator('#nmClose').click();await p.evaluate(()=>recoveryCheckpoint(true));await p.waitForFunction(()=>recoveryStamp===projectStamp());await p.reload();await p.waitForFunction(()=>recoveryReady);assert(await p.evaluate(()=>sfxSounds.length===1&&sfxSounds[0].frames===22050));
  // Capture a real ROM fragment, then open the same mixer without destroying the emulator.
  await p.locator('#capOpen').click();const rom=await p.evaluate(()=>Array.from(capROMDemo()));await p.locator('#capFile').setInputFiles({name:'Original_Capture.nes',mimeType:'application/octet-stream',buffer:Buffer.from(rom)});await p.waitForFunction(()=>capSnap?.frames===0&&!capBusy);
