@@ -25,3 +25,4 @@ jobs:
       - run: node tests/layer_studio_smoke.cjs
       - run: node tests/animation_pro_smoke.cjs
       - run: node tests/palette_pro_smoke.cjs
+      - run: node tests/tile_pro_smoke.cjs

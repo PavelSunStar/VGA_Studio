@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.15.0 — 2026-12-13
+
+- Add sized square/round tile brushes, lines, outlined rectangles, rectangular selection, stable clipboard, overlap-safe movement and grouped undo/redo.
+- Add a navigable minimap, 320 × 240 parallax preview, layer duplication and parallax presets.
+- Add a visual 16-mask Auto Tile selector, layer retile and collision generation from occupied cells with existing collision types.
+- Add bounded orthogonal Tiled JSON import and ZIP export with converted PNG atlas and collision tileset; unsupported data is rejected before import.
+- Retain project and runtime formats; add RU/EN controls, unit checks and dedicated browser regression.
+
 ## v3.14.0 — 2026-12-13
 
 - Expand Palette Studio with inclusive color ranges, gradient endpoints, exact replacement, reverse, clipboard and bounded LUT undo/redo.

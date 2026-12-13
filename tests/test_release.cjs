@@ -41,7 +41,7 @@ function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buf
 for(let i=0;i<150&&!run('recoveryReady');i++)await pause(20);
 assert(run('recoveryReady'));assert.equal(run('items.length'),1);assert(run('workspaceIdle()'));console.log('PASS boot + recovery init');
 els.menuFile.click();assert.equal(els.menuFileList.hidden,false);els.menuView.click();assert.equal(els.menuFileList.hidden,true);assert.equal(els.menuViewList.hidden,false);console.log('PASS menus');
-run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.14.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
+run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.15.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
 run("$('width').value=80;resizeBy('width')");assert.equal(run('items[0].t.w'),80);await run('restoreRecovery()');assert.equal(run('items[0].t.w'),160);console.log('PASS restore snapshot');
 run("$('width').value=96;resizeBy('width')");savedRecord={...savedRecord,id:'other-tab'};assert.equal(await run('recoveryCheckpoint(true)'),false);assert(run('recoveryConflict'));assert.equal(savedRecord.id,'other-tab');console.log('PASS conflict protection');
 await run('restoreRecovery()');assert(!run('recoveryConflict'));
@@ -152,6 +152,31 @@ run("psProSetRange(99,101);$('psProA').value='#112233';$('psProB').value='#44556
 const pdoc=await run('makeProjectDocument({quiet:true})');assert.equal(pdoc.paletteStudio.banks[0].name,'Steel');assert.equal(pdoc.paletteStudio.cycles.length,1);assert.equal(pdoc.paletteStudio.locks[0][0],100);
 sandbox.pdoc=pdoc;const pprep=await run('prepareProjectLoad(pdoc)');sandbox.pprep=pprep;run('psClose();commitProjectLoad(pprep);psOpen()');assert.deepEqual(Array.from(run('paletteCache.frames[0].raw')),lockedRaw);assert.equal(run('psBase()[100]'),0xf800);
 assert.equal(run('paletteCache.maskIndex'),0);assert.equal(run('paletteCache.frames[0].raw[3]'),0);run('psClose()');console.log('PASS Palette Pro range, LUT invariance, history, import parsing, banks, cycling, locks and exact project restore');
+
+
+// Tile Pro core: bounded stamps, shapes, overlapping move, stable-key clipboard,
+// exact Tiled layer/collision/object round-trip and rejection of unsupported maps.
+assert(run(`(()=>{const m=tileCreateMap(1,'Test',8,6,16,16),key='1/single',v=tileSlot(m,key),cells=m.layers[0].cells;
+tileProStamp(m,0,0,3,'square',(x,y)=>cells[y*m.w+x]=v);if(cells.filter(Boolean).length!==4)return false;
+cells.fill(0);tileProStamp(m,3,3,3,'round',(x,y)=>cells[y*m.w+x]=v);if(cells.filter(Boolean).length!==5)return false;
+cells.fill(0);tileProShape({x:1,y:1},{x:4,y:3},'outline',(x,y)=>cells[y*m.w+x]=v);if(cells.filter(Boolean).length!==10||cells[2*m.w+2])return false;
+const r={x:1,y:1,w:4,h:3},clip=tileProCapture(m,r);tileProMoveData(m,r,2,2);if(cells[1*m.w+1]||cells[2*m.w+2]!==v||cells[3*m.w+3])return false;
+const other=tileCreateMap(2,'Other',8,6,16,16);tileSlot(other,'2/single');tileProPasteData(other,clip,1,1);if(other.refs[other.layers[0].cells[9]-1]!==key)return false;
+tileProCollisionFromLayer(m,{x:0,y:0,w:8,h:6},2,true);return m.collision.filter(c=>c===2).length===10;})()`));
+assert(run(`(()=>{const keys=[{global:0,refKey:'1/single'},{global:1,refKey:'2/single'}],m=tileCreateMap(1,'Tiled',5,4,16,24);
+m.layers[0].cells[0]=tileSlot(m,keys[1].refKey);m.layers[1].cells[7]=tileSlot(m,keys[0].refKey);m.layers[0].parallaxX=50;m.layers[0].opacity=75;m.layers[1].visible=false;m.collision[7]=3;m.objects=[{type:'player',name:'Spawn',target:'',x:1,y:2,w:1,h:1}];
+const doc=tileProTiledJSON(m,keys),n=tileProReadTiled(doc,keys,2,'Imported');
+if(doc.layers[0].data[0]!==2||doc.layers[2].data[7]!==5||n.layers[0].parallaxX!==50||n.layers[0].opacity!==75||n.layers[1].visible||n.collision[7]!==3||n.objects[0].x!==1)return false;
+if(n.refs[n.layers[0].cells[0]-1]!==keys[1].refKey)return false;
+const reordered=[{...keys[1],global:0},{...keys[0],global:1}],again=tileProReadTiled(doc,reordered,3,'Again');if(again.refs[again.layers[0].cells[0]-1]!==keys[1].refKey)return false;
+doc.layers[0].data[0]=0x80000001;try{tileProReadTiled(doc,keys,4,'Invalid');return false;}catch(e){return /GID/.test(e.message);}})()`));
+run('openTileEditor()');assert(run('tileActive()!==null'));run('tileProSelection={x:0,y:0,w:2,h:2};tileProTransaction(m=>{const v=tileSlot(m,tileSelectedKey);m.layers[m.activeLayer].cells[0]=v;m.layers[m.activeLayer].cells[1]=v;},false);tileProCopy();tileProPasteAt({x:3,y:3})');
+assert(run('tileActive().layers[0].cells[3*tileActive().w+3]>0'));run('tileHistory(false)');assert.equal(run('tileActive().layers[0].cells[3*tileActive().w+3]'),0);run('tileHistory(true)');assert(run('tileActive().layers[0].cells[3*tileActive().w+3]>0'));
+run("tileProSelection={x:3,y:3,w:2,h:2};tileProMoveTo({x:4,y:3})");assert.equal(run('tileActive().layers[0].cells[3*tileActive().w+3]'),0);
+run("tileProDuplicateLayer();tileProSetParallax(50);$('tileProCollisionType').value='2';tileProCollisionGenerate()");assert.equal(run('tileActive().layers.length'),3);assert.equal(run('tileActive().layers[tileActive().activeLayer].parallaxX'),50);assert.equal(run('tileActive().collision[3*tileActive().w+4]'),2);
+const mapdoc=await run('makeProjectDocument({quiet:true})');sandbox.mapdoc=mapdoc;const mapPrep=await run('prepareProjectLoad(mapdoc)');sandbox.mapPrep=mapPrep;
+run('closeTileEditor();commitProjectLoad(mapPrep)');assert.equal(run('tileMaps[0].layers.length'),3);assert.equal(run('tileMaps[0].collision[3*tileMaps[0].w+4]'),2);
+console.log('PASS Tile Pro primitives, clipboard, undo/redo, collisions, parallax, Tiled exchange and exact map restore');
 
 console.log('ALL WORKSPACE TESTS PASSED');
 })().catch(e=>{console.error(e);process.exitCode=1});
