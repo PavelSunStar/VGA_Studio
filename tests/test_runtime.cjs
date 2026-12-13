@@ -97,5 +97,26 @@ function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buf
   assert.equal(actual,animFixture.expected);console.log('PASS: compiled native animated tile timing matches JavaScript (speed, phase, stagger, legacy)');
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 
+ // Free scene decorations: layer Z, motion, animation, flip and trimmed origin.
+ const decoFixture=run(`(()=>{const colors=[0xf800,0x001f,0xffe0],frames=colors.map((_,i)=>({w:1,h:1,global:i,refKey:(i+1)+'/single'}));
+ const src={p:{frames},frames:frames.map((f,i)=>({...f,raw:Uint8Array.of(colors[i]&255,colors[i]>>8)})),fmt:565,palette:null,mask:0x07e0};
+ const g={id:7,name:'MOVE',fps:10,mode:'loop',refs:frameRefs([0,1,2],frames)},m=tileCreateMap(3,'Decor',8,1,1,1);
+ const add=(a)=>m.decor.push(sceneDecorValidate({id:m.decor.length+1,name:'D'+m.decor.length,key:frames[0].refKey,layer:0,x:0,y:0,w:1,h:1,...a},m));
+ add({key:frames[2].refKey,x:1,w:5,z:-3});add({groupId:7,x:1,w:2,z:4,rate:200,phase:1,path:{mode:'pingpong',x:5,y:0,ms:400}});add({x:7,visible:false});
+ const res={groups:[g],maps:[m],rigs:[],fx:[],sounds:[],soundRules:[],palettes:{banks:[],cycles:[],locks:[],serial:0,activeId:null},names:new Map(),getPCM:()=>[]};
+ const pack=buildPack(src,res,buildDefaults()),section=pack.sections.find(s=>s.tag==='DECO');if(!section||section.count!==3||section.stride!==48)throw Error('DECO table missing');
+ const expected=[];for(const ms of [0,100,200,300,400,1234567890123]){
+   const pixels=new Uint16Array(8);for(const d of sceneDecorSort(m,0)){if(!d.visible)continue;const pos=sceneDecorPosition(d,ms),frame=d.groupId?levelTileSequence(g,[0,1,2],tileAnimTime(d,ms)).frame:frames.findIndex(f=>f.refKey===d.key);for(let x=pos.x;x<Math.min(8,pos.x+d.w);x++)pixels[x]=colors[frame];}for(const p of pixels)expected.push(p.toString(16).padStart(4,'0'));
+ }
+ return {bytes:pack.bytes,expected:expected.join(' ')};})()`);
+ const ddir=fs.mkdtempSync(path.join(__dirname,'.native-deco-'));
+ try{
+  fs.writeFileSync(path.join(ddir,'fixture.bin'),Buffer.from(decoFixture.bytes));
+  for(const [file,key] of [['vga_pack.h','BUILD_C_HEADER'],['vga_pack.c','BUILD_C_SOURCE'],['vga_runtime.h','RUNTIME_HEADER'],['vga_runtime.cpp','RUNTIME_SOURCE']])fs.writeFileSync(path.join(ddir,file),run(key));
+  cp.execFileSync('gcc',['-std=c11','-O2','-c','vga_pack.c','-o','vga_pack.o'],{cwd:ddir,stdio:'inherit'});
+  cp.execFileSync('g++',['-std=c++11','-O2','-I.',path.join(__dirname,'native_scene_decor.cpp'),'vga_runtime.cpp','vga_pack.o','-o','native_deco'],{cwd:ddir,stdio:'inherit'});
+  assert.equal(cp.execFileSync(path.join(ddir,'native_deco'),[path.join(ddir,'fixture.bin')],{encoding:'utf8'}).trim(),decoFixture.expected);
+  console.log('PASS: native scene decorations match JS path, animation timing, visibility and Z ordering');
+ }finally{fs.rmSync(ddir,{recursive:true,force:true});}
  console.log('PASS: real world demo, native poses, Arduino export');
 })().catch(e=>{console.error(e);process.exitCode=1});

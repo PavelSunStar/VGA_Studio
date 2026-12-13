@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.17.0 — 2026-12-13
+
+- Introduce Scene Studio Pro: shared level hierarchy, free pixel-positioned decorations and grid-based game objects, inspector, scaling, mirroring, visibility, layer and Z order, motion path, time scrubbing and camera preview.
+- Persist optional decorations in project files, undo/redo, map resizing and layer operations; render in Tile Map camera and Game Preview.
+- Export optional 48-byte DECO records, standalone map metadata and the updated C/C++ renderer. Older packs remain supported.
+- Add isolated original scene demo, Russian/English labels, editor regressions and native playback parity tests.
+
 ## v3.16.0 — 2026-12-13
 
 - Expand Animated Tiles with direct animation-group creation, preview strip, playback/pause/restart/scrub, independent rate and phase per rule and deterministic per-cell staggering.
