@@ -1,0 +1,72 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),{createCanvas,Image,ImageData}=require('@napi-rs/canvas'),JSZip=require('jszip');
+const html=fs.readFileSync(require('path').join(__dirname,'..','VGA_Studio.html'),'utf8'),code=html.split('<script>')[1].split('</script>')[0];
+class ClassList{constructor(){this.s=new Set()}toggle(k,f){let a=f??!this.s.has(k);if(a)this.s.add(k);else this.s.delete(k);return a}add(k){this.s.add(k)}remove(k){this.s.delete(k)}contains(k){return this.s.has(k)}}
+function basic(tag='div'){
+ return {tag,style:{setProperty(k,v){this[k]=v}},classList:new ClassList(),children:[],set innerHTML(v){this._innerHTML=v;this.children=[]},get innerHTML(){return this._innerHTML},value:'',checked:false,disabled:false,clientWidth:550,clientHeight:415,scrollLeft:0,textContent:'',dataset:{},append(...c){this.children.push(...c)},setAttribute(){},getBoundingClientRect(){return {left:0,top:0,width:547,height:487}},setPointerCapture(id){this.capture=id},hasPointerCapture(id){return this.capture===id},releasePointerCapture(){this.capture=null},closest(){return null},remove(){},click(){if(this.onclick)this.onclick()},showModal(){this.open=true},close(){this.open=false}};
+}
+function canvas(){let c=createCanvas(320,240);c.style={setProperty(k,v){this[k]=v}};c.classList=new ClassList();c.toBlob=cb=>cb(new Blob([c.toBuffer('image/png')],{type:'image/png'}));return c}
+const els={};for(const m of html.matchAll(/<(\w+)\b[^>]*\bid="([^"]+)"[^>]*>/g)){const tag=m[1],id=m[2];els[id]=tag==='canvas'?canvas():basic(tag);const v=m[0].match(/\bvalue="([^"]*)"/);if(v)els[id].value=v[1];if(/\bchecked\b/.test(m[0]))els[id].checked=true}
+for(const id of ['menuFileList','menuViewList','menuImageList'])els[id].hidden=true;els.dither.value='none';els.exportFormat.value='header';els.zoomValue.textContent='100%';
+const fmtBtns=[332,565,256].map(v=>Object.assign(basic('button'),{dataset:{format:String(v)}})),modeBtns=['single','sheet','map'].map(v=>Object.assign(basic('button'),{dataset:{mode:v}})),statusDot=basic(),downloads=[],blobs=new Map();let next=0;
+const document={
+ getElementById:id=>{if(!els[id])throw Error('Unknown id '+id);return els[id]},
+ querySelectorAll:s=>s==='[data-format]'?fmtBtns:s==='[data-mode]'?modeBtns:s==='.preview-stage'?[els.stageA,els.stageB]:s.startsWith('.sidebar')?Object.values(els).filter(x=>['input','select','button'].includes(x.tag)):[],
+ querySelector:()=>statusDot,addEventListener(){},body:basic(),createElement:t=>{if(t==='canvas')return canvas();const e=basic(t);if(t==='a')e.click=()=>downloads.push({name:e.download,data:blobs.get(e.href)});return e}
+};
+const url={createObjectURL(o){if(o.mockBuffer)return'data:'+o.type+';base64,'+o.mockBuffer.toString('base64');const key='blob:test'+(++next);blobs.set(key,o);return key},revokeObjectURL(){}};
+const rafs=new Map();let rafID=0;
+class FakeAudioContext {
+ constructor(){this.state='running';this.currentTime=0;this.destination={};this.started=[];this.stopped=0;}
+ resume(){this.state='running';return Promise.resolve();}
+ createBuffer(ch,n,rate){const pcm=new Float32Array(n);return {rate,length:n,getChannelData:()=>pcm,pcm};}
+ createBufferSource(){const ctx=this;return {connect(){},disconnect(){},start(){ctx.started.push(this);},stop(){ctx.stopped++;this.onended?.();}};}
+ createGain(){return {gain:{value:1},connect(){},disconnect(){}};}
+}
+let savedRecord=null,openedDemo=null,failWrite=false;
+const indexedDB={open(){const req={};setTimeout(()=>{req.result={objectStoreNames:{contains:()=>true},transaction(store,mode){let value,aborted=false;const tx={objectStore(){return {get(){const get={};setTimeout(()=>{get.result=savedRecord;get.onsuccess?.();if(!aborted&&mode==='readwrite')setTimeout(()=>{if(aborted)return;if(failWrite){tx.error=Error('Quota');tx.onabort?.();return;}savedRecord=value;tx.oncomplete?.();},0);},0);return get;},put(x){value=x;}};},abort(){aborted=true;setTimeout(()=>tx.onabort?.(),0);}};return tx;}};req.onsuccess?.();},0);return req;}};
+const sandbox={btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary'),document,window:{indexedDB,confirm:()=>true,open:(url)=>{openedDemo=url},AudioContext:FakeAudioContext,addEventListener(){},requestAnimationFrame(fn){const id=++rafID;rafs.set(id,fn);return id;},cancelAnimationFrame(id){rafs.delete(id);}},Image,ImageData,console,Blob,URLSearchParams,location:{search:"",href:"https://example.test/VGA_Studio.html"},setInterval:()=>0,TextEncoder,Uint8Array,Uint8ClampedArray,Uint32Array,Float32Array,DataView,Intl,URL:Object.assign(URL,url),setTimeout,clearTimeout};
+vm.createContext(sandbox);vm.runInContext(code,sandbox);
+const run=(s)=>vm.runInContext(s,sandbox);
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function text(id){return els[id].innerHTML??els[id].textContent;}
+
+function frameAt(t){const callbacks=[...rafs.entries()];rafs.clear();for(const [id,fn] of callbacks)fn(t);}
+
+
+function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buffer.length,arrayBuffer:async()=>buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength)};}
+
+
+(async()=>{
+ for(let i=0;i<100&&!run('recoveryReady');i++)await pause(20);
+ run('setFormat(565)');els.transparent.checked=true;await run('sceneOpen()');await run('logicDemo()');
+ assert.equal(run('tileMaps.length'),2);run('sceneClose()');
+ // Add one ordinary sprite animation with event duration and mirror, as well as a named RGB565 LUT, to the real demo.
+ run('var demoFrames=projectPlan(items,format).frames;animationGroups.push({id:++groupSerial,name:"DEMO_TILE_LOOP",fps:10,mode:"pingpong",refs:[{...frameRefs([1],demoFrames)[0],durationMs:90,event:"step"},{...frameRefs([2],demoFrames)[0],flipX:true}]});paletteBanks.push({id:++psSerial,name:"DEMO_RGB565",words:Array.from({length:256},(_,i)=>i*257)});');
+
+ await run('buildOpen()');console.log('build',els.buildStatus.textContent,run('buildResult?.issues'));
+ assert(run('!!buildResult?.bytes'));assert(run('buildResult.stats.maps===2&&buildResult.stats.sounds>0&&buildResult.stats.rigs>0&&buildResult.stats.rules===11'));
+ const result=run('buildResult'),m=result.manifest,bytes=Buffer.from(result.bytes);assert.equal(bytes.toString('ascii',0,4),'VGAP');assert.equal(bytes.readUInt32LE(8),bytes.length);
+ assert.equal(m.stats.total,m.stats.graphicsPacked+m.stats.mapPacked+m.stats.pcm+m.stats.palettes*512+m.stats.metadata);
+ assert.equal(m.memory.ram,m.memory.lines.filter(x=>x.pool==='RAM').reduce((a,x)=>a+x.bytes,0));assert.equal(m.memory.psram,0);assert(m.memory.ram<245760);
+ const source=await run('optCollect()');const sections=Object.fromEntries(m.sections.map(s=>[s.tag,{...s,b:bytes.subarray(s.offset,s.offset+s.size)}]));for(const s of m.sections){sandbox.chunk=Uint8Array.from(bytes.subarray(s.offset,s.offset+s.size));assert.equal(run('crc32(chunk)'),s.crc);}
+ for(let i=0;i<source.frames.length;i++){const r=sections.FRAM.b.subarray(i*32,i*32+32),block=r.readUInt16LE(0),b=sections.SBLK.b.subarray(block*24,block*24+24);sandbox.chunk=Uint8Array.from(sections.SDAT.b.subarray(b.readUInt32LE(0),b.readUInt32LE(0)+b.readUInt32LE(4)));assert.deepEqual(Buffer.from(run('optDecode(chunk,'+b[21]+','+b.readUInt32LE(8)+','+b[20]+')')),Buffer.from(source.frames[i].raw));}
+ for(let i=0;i<m.maps.length;i++){const map=run('optMap(tileMaps['+i+'],projectPlan(items,format).frames,true)');for(let j=0;j<map.blocks.length;j++){let b=sections.MBLK.b.subarray((m.maps[i].first+j)*24,(m.maps[i].first+j+1)*24);sandbox.chunk=Uint8Array.from(sections.MDAT.b.subarray(b.readUInt32LE(0),b.readUInt32LE(0)+b.readUInt32LE(4)));assert.deepEqual(Buffer.from(run('optDecode(chunk,'+b[21]+','+b.readUInt32LE(8)+','+b[20]+')')),Buffer.from(map.blocks[j].raw));}}
+ for(let i=0;i<m.sounds.length;i++){let b=m.sounds[i];assert.deepEqual(sections.ADAT.b.subarray(b.offset,b.offset+b.bytes),Buffer.from(run('sfxPCM16(sfxGetPCM(sfxSounds['+i+']))')));}
+ const files=await run('buildFiles(buildResult,buildSettings)');console.log('stats',m.stats,m.memory);
+ assert.equal(m.animations.length,1);assert.equal(m.animations[0].steps[0].duration,90);assert.equal(m.animations[0].steps[1].flags,1);assert.equal(sections.PALS.b.readUInt16LE(8+2*100),25700);
+ // Small synthetic pack: exact duplicate blocks, signed trim geometry, named and base palette, mixed codecs; all formats.
+ assert(run(`(()=>{for(const fmt of [332,565,256]){
+ const unit=pixelBytes(fmt),f={w:2,h:2,global:0,refKey:'1/single',studio:{pivot:{x:0,y:0},boxes:[{x:0,y:0,w:1,h:1,kind:'attack'}]},base:{w:4,h:4},trim:{x:1,y:1}},g={...f,global:1,refKey:'2/single'},h={...f,global:2,refKey:'3/single'},a=Uint8Array.from({length:4*unit},()=>9),b=Uint8Array.from({length:4*unit},(_,i)=>i);
+ const src={p:{frames:[f,g,h]},frames:[{...f,raw:a},{...g,raw:a.slice()},{...h,raw:b}],fmt,palette:fmt===256?Uint16Array.from({length:256},(_,i)=>i*257):null,mask:fmt===256?5:-1};
+ const res={groups:[{id:7,name:'IDLE',fps:12,mode:'loop',refs:[{key:g.refKey,original:2,event:'step',durationMs:123,flipY:true}]}],maps:[],rigs:[],fx:[],sounds:[],soundRules:[],palettes:{banks:[{id:8,name:'Alt',words:Array.from({length:256},(_,i)=>65535-i)}],cycles:[],locks:[],serial:8,activeId:8},names:new Map(),getPCM:()=>[]};
+ const r=buildPack(src,res,buildDefaults());if(!r.bytes||r.stats.unique!==2||r.stats.sprites!==3||r.stats.palettes!==(fmt===256?2:1))return false;
+ const d=new DataView(r.bytes.buffer),fr=r.sections.find(s=>s.tag==='FRAM'),bx=r.sections.find(s=>s.tag==='HBOX'),st=r.sections.find(s=>s.tag==='STEP'),pa=r.sections.find(s=>s.tag==='PALS');
+ if(d.getInt16(fr.offset+6,true)!==-1||d.getInt16(bx.offset,true)!==-1||d.getUint16(st.offset,true)!==1||d.getUint16(st.offset+2,true)!==123||d.getUint8(st.offset+4)!==2)return false;
+ if(fmt===256&&(d.getUint32(pa.offset,true)!==0||d.getUint16(pa.offset+8+200,true)!==25700))return false;
+ if(buildPack(src,res,{...buildDefaults(),rle:false,dedup:false}).stats.unique!==3)return false;
+ }return true;})()`));
+
+ await run('buildExport("arduino")');const zbuf=Buffer.from(await downloads.at(-1).data.arrayBuffer());const z=await JSZip.loadAsync(zbuf);assert(z.file('VGA_Studio_Test/VGA_Studio_Test.ino'));assert(z.file('VGA_Studio_Test/src/vga_rig.cpp'));assert(z.file('VGA_Studio_Test/src/vga_assets.c'));assert(result.manifest.nativeRuntime.rigTriangles>0);assert(result.manifest.nativeRuntime.rigScratch>0);console.log('NEW RIG',result.manifest.nativeRuntime);
+ 
+ console.log('PASS: real world demo, native poses, Arduino export');
+})().catch(e=>{console.error(e);process.exitCode=1});

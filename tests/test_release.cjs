@@ -1,0 +1,57 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),{createCanvas,Image,ImageData}=require('@napi-rs/canvas'),JSZip=require('jszip');
+const html=fs.readFileSync(require('path').join(__dirname,'..','VGA_Studio.html'),'utf8'),code=html.split('<script>')[1].split('</script>')[0];
+class ClassList{constructor(){this.s=new Set()}toggle(k,f){let a=f??!this.s.has(k);if(a)this.s.add(k);else this.s.delete(k);return a}add(k){this.s.add(k)}remove(k){this.s.delete(k)}contains(k){return this.s.has(k)}}
+function basic(tag='div'){
+ return {tag,style:{setProperty(k,v){this[k]=v}},classList:new ClassList(),children:[],set innerHTML(v){this._innerHTML=v;this.children=[]},get innerHTML(){return this._innerHTML},value:'',checked:false,disabled:false,clientWidth:550,clientHeight:415,scrollLeft:0,textContent:'',dataset:{},append(...c){this.children.push(...c)},setAttribute(){},getBoundingClientRect(){return {left:0,top:0,width:547,height:487}},setPointerCapture(id){this.capture=id},hasPointerCapture(id){return this.capture===id},releasePointerCapture(){this.capture=null},closest(){return null},remove(){},click(){if(this.onclick)this.onclick()},showModal(){this.open=true},close(){this.open=false}};
+}
+function canvas(){let c=createCanvas(320,240);c.style={setProperty(k,v){this[k]=v}};c.classList=new ClassList();c.toBlob=cb=>cb(new Blob([c.toBuffer('image/png')],{type:'image/png'}));return c}
+const els={};for(const m of html.matchAll(/<(\w+)\b[^>]*\bid="([^"]+)"[^>]*>/g)){const tag=m[1],id=m[2];els[id]=tag==='canvas'?canvas():basic(tag);const v=m[0].match(/\bvalue="([^"]*)"/);if(v)els[id].value=v[1];if(/\bchecked\b/.test(m[0]))els[id].checked=true}
+for(const id of ['menuFileList','menuViewList','menuImageList'])els[id].hidden=true;els.dither.value='none';els.exportFormat.value='header';els.zoomValue.textContent='100%';
+const fmtBtns=[332,565,256].map(v=>Object.assign(basic('button'),{dataset:{format:String(v)}})),modeBtns=['single','sheet','map'].map(v=>Object.assign(basic('button'),{dataset:{mode:v}})),statusDot=basic(),downloads=[],blobs=new Map();let next=0;
+const document={
+ getElementById:id=>{if(!els[id])throw Error('Unknown id '+id);return els[id]},
+ querySelectorAll:s=>s==='[data-format]'?fmtBtns:s==='[data-mode]'?modeBtns:s==='.preview-stage'?[els.stageA,els.stageB]:s.startsWith('.sidebar')?Object.values(els).filter(x=>['input','select','button'].includes(x.tag)):[],
+ querySelector:()=>statusDot,addEventListener(){},body:basic(),createElement:t=>{if(t==='canvas')return canvas();const e=basic(t);if(t==='a')e.click=()=>downloads.push({name:e.download,data:blobs.get(e.href)});return e}
+};
+const url={createObjectURL(o){if(o.mockBuffer)return'data:'+o.type+';base64,'+o.mockBuffer.toString('base64');const key='blob:test'+(++next);blobs.set(key,o);return key},revokeObjectURL(){}};
+const rafs=new Map();let rafID=0;
+class FakeAudioContext {
+ constructor(){this.state='running';this.currentTime=0;this.destination={};this.started=[];this.stopped=0;}
+ resume(){this.state='running';return Promise.resolve();}
+ createBuffer(ch,n,rate){const pcm=new Float32Array(n);return {rate,length:n,getChannelData:()=>pcm,pcm};}
+ createBufferSource(){const ctx=this;return {connect(){},disconnect(){},start(){ctx.started.push(this);},stop(){ctx.stopped++;this.onended?.();}};}
+ createGain(){return {gain:{value:1},connect(){},disconnect(){}};}
+}
+let savedRecord=null,openedDemo=null,failWrite=false;
+const indexedDB={open(){const req={};setTimeout(()=>{req.result={objectStoreNames:{contains:()=>true},transaction(store,mode){let value,aborted=false;const tx={objectStore(){return {get(){const get={};setTimeout(()=>{get.result=savedRecord;get.onsuccess?.();if(!aborted&&mode==='readwrite')setTimeout(()=>{if(aborted)return;if(failWrite){tx.error=Error('Quota');tx.onabort?.();return;}savedRecord=value;tx.oncomplete?.();},0);},0);return get;},put(x){value=x;}};},abort(){aborted=true;setTimeout(()=>tx.onabort?.(),0);}};return tx;}};req.onsuccess?.();},0);return req;}};
+const sandbox={btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary'),document,window:{indexedDB,confirm:()=>true,open:(url)=>{openedDemo=url},AudioContext:FakeAudioContext,addEventListener(){},requestAnimationFrame(fn){const id=++rafID;rafs.set(id,fn);return id;},cancelAnimationFrame(id){rafs.delete(id);}},Image,ImageData,console,Blob,URLSearchParams,location:{search:"",href:"https://example.test/VGA_Studio.html"},setInterval:()=>0,TextEncoder,Uint8Array,Uint8ClampedArray,Uint32Array,Float32Array,DataView,Intl,URL:Object.assign(URL,url),setTimeout,clearTimeout};
+vm.createContext(sandbox);vm.runInContext(code,sandbox);
+const run=(s)=>vm.runInContext(s,sandbox);
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function text(id){return els[id].innerHTML??els[id].textContent;}
+
+function frameAt(t){const callbacks=[...rafs.entries()];rafs.clear();for(const [id,fn] of callbacks)fn(t);}
+
+
+function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buffer.length,arrayBuffer:async()=>buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength)};}
+
+
+
+(async()=>{
+for(let i=0;i<150&&!run('recoveryReady');i++)await pause(20);
+assert(run('recoveryReady'));assert.equal(run('items.length'),1);assert(run('workspaceIdle()'));console.log('PASS boot + recovery init');
+els.menuFile.click();assert.equal(els.menuFileList.hidden,false);els.menuView.click();assert.equal(els.menuFileList.hidden,true);assert.equal(els.menuViewList.hidden,false);console.log('PASS menus');
+run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.8.3');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
+run("$('width').value=80;resizeBy('width')");assert.equal(run('items[0].t.w'),80);await run('restoreRecovery()');assert.equal(run('items[0].t.w'),160);console.log('PASS restore snapshot');
+run("$('width').value=96;resizeBy('width')");savedRecord={...savedRecord,id:'other-tab'};assert.equal(await run('recoveryCheckpoint(true)'),false);assert(run('recoveryConflict'));assert.equal(savedRecord.id,'other-tab');console.log('PASS conflict protection');
+await run('restoreRecovery()');assert(!run('recoveryConflict'));
+run("$('width').value=100;resizeBy('width')");failWrite=true;assert.equal(await run('recoveryCheckpoint(true)'),false);assert(run('recoveryError'));assert.equal(savedRecord.id,'other-tab');failWrite=false;console.log('PASS failed write preserves snapshot');
+const c=createCanvas(3,1),ct=c.getContext('2d');ct.fillStyle='#00ff00';ct.fillRect(0,0,1,1);ct.fillStyle='#fff';ct.fillRect(1,0,1,1);await run('resetWorkspace()');await run('setFormat(565)');sandbox.png=c.toDataURL('image/png');await run('(async()=>{const a=await loadImageURL(png,"mask.png");items=[a];syncControls();render();})()');assert.equal(run('previewCache.collisions'),1);assert.match(els.status.textContent,/Mask color/);const raw=Array.from(run('previewCache.raw'));run('setMaskPreview(false)');assert.equal(els.converted.getContext('2d').getImageData(0,0,1,1).data[3],0);assert.deepEqual(Array.from(run('previewCache.raw')),raw);run('setFormat(332)');assert.equal(els.converted.getContext('2d').getImageData(0,0,1,1).data[3],0);run('setFormat(256)');assert.equal(els.converted.getContext('2d').getImageData(2,0,1,1).data[3],0);run('setMaskPreview(true)');assert.equal(els.converted.getContext('2d').getImageData(2,0,1,1).data[3],255);console.log('PASS mask toggle RGB332/RGB565/IDX8');
+// Even an entirely opaque image must warn if the RGB565 key is used.
+const cc=createCanvas(1,1),ctx=cc.getContext('2d');ctx.fillStyle='#00ff00';ctx.fillRect(0,0,1,1);sandbox.png=cc.toDataURL();await run('(async()=>{setFormat(565);const a=await loadImageURL(png,"opaque.png");items=[a];previewCache=null;syncControls();render();})()');assert.equal(run('previewCache.masked'),0);assert.equal(run('previewCache.collisions'),1);assert.match(els.status.textContent,/Mask color/);console.log('PASS opaque mask collision warning');
+let n=run('items.length');els.gameDemo.click();assert(openedDemo.endsWith('?demo=game'));assert.equal(run('items.length'),n);console.log('PASS demo navigation does not modify current assets');
+// Existing genuine user-format project regression. Do not write or publish fixture.
+const fixture=process.env.VGA_TEST_PROJECT;if(fixture){sandbox.oldDoc=JSON.parse(fs.readFileSync(fixture,'utf8'));const prepared=await run('prepareProjectLoad(oldDoc)');sandbox.prepared=prepared;run('commitProjectLoad(prepared)');assert.equal(run('plan.count'),21);assert.equal(run('animationGroups.length'),8);const restored=await run('makeProjectDocument({quiet:true})');assert.equal(restored.sources.length,1);assert.equal(restored.format,565);run('setFormat(256)');const idx=await run('makeProjectDocument({quiet:true})');assert.equal(idx.indexedSnapshot.frames.length,21);console.log('PASS legacy 21-frame project + 8 groups, IDX8 conversion');}
+run('resetWorkspace()');assert.equal(run('items.length+tileMaps.length+rigModels.length+animationGroups.length'),0);assert.equal((await run('makeProjectDocument({quiet:true})')).sources.length,0);console.log('PASS new empty project');
+console.log('ALL WORKSPACE TESTS PASSED');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,19 @@
+# Regression tests
+
+These tests use only synthetic sprites and the original built-in editor demos. No user project is downloaded or committed.
+
+```sh
+npm install --no-save @napi-rs/canvas@0.1.100 jszip@3.10.1 playwright@1.62.1
+node tests/test_release.cjs
+node tests/test_runtime.cjs
+npx playwright install chromium
+node tests/browser_smoke.cjs
+```
+
+- `test_release.cjs`: workspace lifecycle, mocked IndexedDB recovery transactions (including conflict and quota failure), menu actions, mask previews and unchanged binary data, demo URL isolation, and empty workspace.
+- `test_runtime.cjs`: original game demo, resource pack integrity, native pose data, deduplication, three color formats, and Arduino IDE ZIP export.
+- `browser_smoke.cjs`: real Chromium + HTTP origin; IndexedDB recovery after reload, actual menus, file import, mask rendering, isolated demo tab, download, and new project.
+
+Optional: `VGA_TEST_PROJECT=/path/to/reference.vgaproject node tests/test_release.cjs` tests legacy compatibility with the author's local 21-frame, 8-group reference project. That private fixture is not included in the repository.
+
+The browser test does not require a physical ESP32. Hardware rendering and timing still need separate on-device validation.
