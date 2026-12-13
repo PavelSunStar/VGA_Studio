@@ -41,7 +41,7 @@ function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buf
 for(let i=0;i<150&&!run('recoveryReady');i++)await pause(20);
 assert(run('recoveryReady'));assert.equal(run('items.length'),1);assert(run('workspaceIdle()'));console.log('PASS boot + recovery init');
 els.menuFile.click();assert.equal(els.menuFileList.hidden,false);els.menuView.click();assert.equal(els.menuFileList.hidden,true);assert.equal(els.menuViewList.hidden,false);console.log('PASS menus');
-run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.22.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
+run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.23.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
 run("$('width').value=80;resizeBy('width')");assert.equal(run('items[0].t.w'),80);await run('restoreRecovery()');assert.equal(run('items[0].t.w'),160);console.log('PASS restore snapshot');
 run("$('width').value=96;resizeBy('width')");savedRecord={...savedRecord,id:'other-tab'};assert.equal(await run('recoveryCheckpoint(true)'),false);assert(run('recoveryConflict'));assert.equal(savedRecord.id,'other-tab');console.log('PASS conflict protection');
 await run('restoreRecovery()');assert(!run('recoveryConflict'));

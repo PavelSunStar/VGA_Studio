@@ -25,6 +25,8 @@ node tests/scroll_core.cjs
 node tests/capture_smoke.cjs
 node tests/meta_smoke.cjs
 node tests/scroll_smoke.cjs
+node tests/nsf_core.cjs
+node tests/nsf_smoke.cjs
 ```
 
 - `test_release.cjs`: workspace lifecycle, mocked IndexedDB recovery transactions (including conflict and quota failure), menu actions, mask previews and unchanged binary data, demo URL isolation, and empty workspace.
@@ -61,3 +63,6 @@ The browser test does not require a physical ESP32. Hardware rendering and timin
 - `meta_core.cjs`: live original homebrew OAM composite, alpha, anchor-relative geometry, overlapping components, spatial group and frame dedup, timing and atlas bounds. `meta_smoke.cjs`: real Web Worker, manual/auto selection, stepping, animation recording, ZIP manifest and PNG, editable group, recovery and bilingual demo.
 
 - `scroll_core.cjs`: original scrolling ROM, actual PPU registers, wrap and two-axis nametable seams, cropped viewport, consistency of overlaps, conflicts, undo, holes and atomic bounds. `scroll_smoke.cjs`: real worker, manual/auto capture, undo, ZIP contents, editable map import, persistence, EN and isolated scrolling demo.
+
+- `nsf_core.cjs`: synthetic NSF1/NSFe parser, two original distinct tracks, APU output, bank remap, malformed input and bounded execution.
+- `nsf_smoke.cjs`: Chromium worker render, track selection, PCM/trace downloads, playback, MIDI/SFX project transfer, recovery, EN UI and isolated demo.

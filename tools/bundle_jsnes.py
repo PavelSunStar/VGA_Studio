@@ -27,6 +27,6 @@ license=(src/'LICENSE').read_text()
 assert '*/' not in license
 bundle='/* JSNES v2.0.0 - Copyright 2020 Ben Firshman. Apache-2.0.\nSource: https://github.com/bfirsh/jsnes/tree/v2.0.0\nBundled by VGA Studio: import/export syntax transformed into isolated module functions.\n'+license+'\n*/\nfunction vgaNESLibrary(){\n"use strict";\nconst modules = {\n'
 bundle+=',\n'.join(json.dumps(k)+':function(require,exports){\n'+v+'\n}' for k,v in modules.items())
-bundle+='\n};\nconst cache=Object.create(null);\nfunction require(id){if(cache[id])return cache[id];if(!Object.hasOwn(modules,id))throw Error("JSNES module missing: "+id);const exports=cache[id]={};modules[id](require,exports);return exports;}\nreturn {NES:require("src/nes.js").default,Controller:require("src/controller.js").default};\n}\n'
+bundle+='\n};\nconst cache=Object.create(null);\nfunction require(id){if(cache[id])return cache[id];if(!Object.hasOwn(modules,id))throw Error("JSNES module missing: "+id);const exports=cache[id]={};modules[id](require,exports);return exports;}\nreturn {NES:require("src/nes.js").default,Controller:require("src/controller.js").default,CPU:require("src/cpu.js").default,PAPU:require("src/papu/index.js").default};\n}\n'
 out.write_text(bundle)
 print(len(modules),'modules,',len(bundle),'characters')
