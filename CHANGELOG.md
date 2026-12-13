@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.9.0 — 2026-12-13
+
+- Add instant Russian/English interface selection and local language preference.
+- Translate menus, dialogs, editor labels, dynamic status messages and tooltips across the workspace. Retain technical terms and protect user resource names.
+- Bundle the dictionary in the standalone HTML for offline operation; keep the readable translation source and embedding utility in the repository.
+- Preserve project format 1, pixel data, resource IDs and generated firmware assets.
+- Add localization tests for language switching, project integrity and reload persistence. Complex editor states may still contain isolated untranslated phrases; translation feedback is welcome.
+
 ## v3.8.3 — 2026-12-13
 
 - Add complete File, Image and View menus, with explicit new/append/replace operations.
