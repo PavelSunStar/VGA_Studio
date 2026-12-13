@@ -41,7 +41,7 @@ function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buf
 for(let i=0;i<150&&!run('recoveryReady');i++)await pause(20);
 assert(run('recoveryReady'));assert.equal(run('items.length'),1);assert(run('workspaceIdle()'));console.log('PASS boot + recovery init');
 els.menuFile.click();assert.equal(els.menuFileList.hidden,false);els.menuView.click();assert.equal(els.menuFileList.hidden,true);assert.equal(els.menuViewList.hidden,false);console.log('PASS menus');
-run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.17.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
+run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.18.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
 run("$('width').value=80;resizeBy('width')");assert.equal(run('items[0].t.w'),80);await run('restoreRecovery()');assert.equal(run('items[0].t.w'),160);console.log('PASS restore snapshot');
 run("$('width').value=96;resizeBy('width')");savedRecord={...savedRecord,id:'other-tab'};assert.equal(await run('recoveryCheckpoint(true)'),false);assert(run('recoveryConflict'));assert.equal(savedRecord.id,'other-tab');console.log('PASS conflict protection');
 await run('restoreRecovery()');assert(!run('recoveryConflict'));
@@ -210,5 +210,23 @@ assert.equal(run('ssMap().decor[0].x'),3);assert.equal(run('ssMap().decor[0].pat
 run('ssDuplicate()');assert.equal(run('ssMap().decor.length'),2);run('ssHistory(false)');assert.equal(run('ssMap().decor.length'),1);run('ssHistory(true)');assert.equal(run('ssMap().decor.length'),2);
 run('ssClose()');const sceneDoc=await run('makeProjectDocument({quiet:true})');sandbox.sceneDoc=sceneDoc;const scenePrep=await run('prepareProjectLoad(sceneDoc)');sandbox.scenePrep=scenePrep;run('commitProjectLoad(scenePrep)');assert.equal(run('tileActive().decor.length'),2);assert.equal(run('tileActive().decor[0].path.x'),30);
 console.log('PASS Scene Studio core, editor transactions, motion, trim geometry, history and project round trip');
+// MIDI SMF 0/1, tempo conversion, running status, SysEx separation, round-trip and invalid input.
+sandbox.midiBytes=Array.from(require('./midi_fixture.cjs'));
+const midi=run("midiReadSMF(Uint8Array.from(midiBytes),'Fixture.mid',1)");sandbox.midiFixture=midi;
+assert.equal(midi.tracks.length,2);assert.equal(midi.ppqn,480);
+const mc=run('midiCompile(midiFixture)');assert.equal(mc.duration,750000);assert.equal(mc.skip,1);
+assert.deepEqual(Array.from(mc.events,e=>e.waitUs),[0,0,500000,0,250000]);assert.deepEqual(Array.from(mc.events,e=>e.ms),[0,0,500,500,750]);assert.equal(mc.events[3].a,144);assert.equal(mc.events[3].b,64);
+assert(run("JSON.stringify(midiReadSMF(midiWriteSMF(midiFixture), 'Fixture',1).events)===JSON.stringify(midiFixture.events)"));
+assert.equal(run("midiReadSMF(midiWriteSMF(midiFixture,true),'Fixture',1).tracks.length"),1);
+assert.throws(()=>run("midiReadSMF(Uint8Array.from(midiBytes).subarray(0,70),'Bad',1)"),/Truncated/);
+assert.throws(()=>run("(()=>{const a=Uint8Array.from(midiBytes);a[9]=2;return midiReadSMF(a,'Bad',1)})()"),/SMF 2/);
+assert.equal(run('midiNotes(midiFixture).length'),2);
+await run("midOpen();midImport([{name:'Fixture.mid',size:midiBytes.length,arrayBuffer:async()=>Uint8Array.from(midiBytes).buffer}])");
+assert.equal(run('midiSongs.length'),1);assert.equal(run('midSong().id'),1);
+run("$('midEditCh').value='2';midAddNote(120,72,120,90)");assert.equal(run('midNotes.length'),3);
+run('midHistory(false)');assert.equal(run('midNotes.length'),2);run('midHistory(true)');assert.equal(run('midNotes.length'),3);
+run("midClose()");const midiDoc=await run('makeProjectDocument({quiet:true})');assert.equal(midiDoc.midiStudio.songs.length,1);sandbox.midiDoc=midiDoc;const midiPrep=await run('prepareProjectLoad(midiDoc)');sandbox.midiPrep=midiPrep;run('commitProjectLoad(midiPrep)');assert.equal(run('midiSongs[0].events.length'),midiDoc.midiStudio.songs[0].events.length);
+assert(run("assetKeys().has('midi:1')"));run('amCollect()');assert(run("amRecords.some(r=>r.type==='midi'&&r.id===1)"));
+console.log('PASS MIDI parsing, tempo and running status, SMF roundtrip, UART timing, editor, asset storage and project restore');
 console.log('ALL WORKSPACE TESTS PASSED');
 })().catch(e=>{console.error(e);process.exitCode=1});

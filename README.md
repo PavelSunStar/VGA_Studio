@@ -221,6 +221,17 @@ VGA Studio is distributed under the [MIT License](LICENSE).
 
 **Author:** [PavelSunStar](https://github.com/PavelSunStar)
 
+
+### MIDI Studio Pro (v3.18.0)
+
+Open **MIDI Studio** on the toolbar or open a music resource from Asset Manager. Import Standard MIDI File type 0 or 1 (PPQN timing), create tracks and notes on the Piano Roll, move notes, edit tick/length/pitch/velocity, change the initial tempo, choose one of 128 General MIDI instruments, set initial channel volume/pan, preview and monitor all 16 channels. Song data and edits are saved in the project and recovery snapshot.
+
+- Limits: 16 songs, 64 tracks per song, 50,000 events per project, 2 MiB per SMF import, 60 minutes per song. SMF 2 and SMPTE division are explicitly rejected; exported SMF 0 is flattened, while SMF 0/1 preserves tracks. The visual grid is fixed to four beats per bar; source time-signature/tempo metadata is retained. Changing BPM edits the initial tempo only. Original SysEx is preserved in SMF but is excluded from UART output (the supplied MIDI_Player does not support SysEx); pressure messages are flagged for hardware compatibility.
+- Export the exact public ABI of **MIDI_Player v1.4.0**: `MidiEvent` (absolute ms) or `MidiDeltaEvent` (relative µs), with complete channel messages and tempo-map conversion, count constant and PROGMEM. Trailing silence is preserved using an all-notes-off event. The estimate assumes 8 bytes per event and reports UART backlog at 31250 baud (not a benchmark). Build Studio ZIP exports include separate delta headers in `MIDI/`; no automatic music playback or new dependency is added to the native game pack.
+- Arduino Demo ZIP contains a standalone `VGA_MIDI_Test.ino` and `Music.h`, using the user's installed MIDI_Player library. Default TX/RST = 21/47, adjustable. VS1053B must be set to real-time MIDI mode; playback uses Serial1 and the library's background task. Verify GPIO and wiring on your board. No supplied library source is redistributed. Hardware testing is still required.
+- Browser playback is approximate Web Audio (32 voices, simple waveforms, initial/program/volume/pan changes), not a VS1053B emulator. It does not reproduce sustain, pitch bend, all controller automation or exact percussion/instrument timbres. Export preserves channel messages regardless of preview limitations.
+- [Isolated original MIDI demo](https://pavelsunstar.github.io/VGA_Studio/VGA_Studio.html?demo=midi) does not overwrite the active project.
+
 ### Scene Studio Pro (v3.17.0)
 
 Open **Scene Studio** from the main toolbar or Tile Map. Select a level; add a decoration and assign any existing sprite or animation group. Decorations live at pixel coordinates, independently of tile cells. The hierarchy, inspector, layer selection, Z order, scaling, mirroring, opacity, optional grid snapping, motion path, timeline and 320 × 240 camera preview share the project's maps and undo/redo history.
