@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.10.0 — 2026-12-13
+
+- Add bilingual Asset Manager with eight categories, image/frame previews, map overviews, palette swatches, search, size/name/type sorting and grid/list modes.
+- Add project-scoped virtual folders, catalog aliases and tags, non-destructive folder removal, direct navigation to existing editors, and append import.
+- Show uncompressed sprite, tile map, PCM and named palette bank estimates. For exact pack sizes, use Build Studio.
+- Preserve stable resource IDs, exported pixel data and project/pack schema version 1; optional catalog metadata is backward compatible (older versions ignore it).
+- Add catalog validation, round-trip and browser regression tests.
+
 ## v3.9.0 — 2026-12-13
 
 - Add instant Russian/English interface selection and local language preference.

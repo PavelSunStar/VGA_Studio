@@ -26,6 +26,16 @@ Use the **RU / EN** selector in the top bar to switch between Russian and Englis
 
 Contributors can edit `locales/ru-en.json`, then run `python tools/embed_locales.py` to update the embedded dictionary. Report missed or awkward translations in Issues.
 
+## Asset Manager / Менеджер ресурсов
+
+Open **▣ Asset Manager** from the main toolbar. Browse source images, sprite frames, animation groups, tile maps, palette banks, rigs, effects and sounds. Filter by category or virtual folder, search names/tags/IDs, and switch between thumbnail and list views. The inspector shows resource details and opens the relevant editor.
+
+Organize assets with folders, tags and catalog-only aliases. These optional fields are saved in `.vgaproject` and autosave, without changing the names, IDs, order or contents of exports. Deleting a folder returns its resources to Unfiled; it does not delete assets. Import from the catalog appends images to the existing project.
+
+Memory figures are uncompressed payload estimates (sprite pixels, map cells and collision, PCM at the Build Studio bit depth, named RGB565 palette banks). They exclude headers, deduplication and compression; use **Build Studio** for pack and RAM/PSRAM analysis. Map thumbnails are lightweight layer overviews; sprite thumbnails represent source artwork or edited pixels rather than the final conversion.
+
+Менеджер ресурсов объединяет все восемь типов ресурсов проекта. Папки, метки и псевдонимы сохраняются в проекте, но не изменяют экспорт. По двойному нажатию открывается соответствующий редактор.
+
 ## Why this project?
 
 Creating graphics for an embedded system is different from drawing for a desktop computer. A small display, limited SRAM/PSRAM, flash storage, and a real-time rendering loop all impose constraints.

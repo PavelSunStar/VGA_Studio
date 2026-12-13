@@ -41,7 +41,7 @@ function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buf
 for(let i=0;i<150&&!run('recoveryReady');i++)await pause(20);
 assert(run('recoveryReady'));assert.equal(run('items.length'),1);assert(run('workspaceIdle()'));console.log('PASS boot + recovery init');
 els.menuFile.click();assert.equal(els.menuFileList.hidden,false);els.menuView.click();assert.equal(els.menuFileList.hidden,true);assert.equal(els.menuViewList.hidden,false);console.log('PASS menus');
-run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.9.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
+run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.10.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
 run("$('width').value=80;resizeBy('width')");assert.equal(run('items[0].t.w'),80);await run('restoreRecovery()');assert.equal(run('items[0].t.w'),160);console.log('PASS restore snapshot');
 run("$('width').value=96;resizeBy('width')");savedRecord={...savedRecord,id:'other-tab'};assert.equal(await run('recoveryCheckpoint(true)'),false);assert(run('recoveryConflict'));assert.equal(savedRecord.id,'other-tab');console.log('PASS conflict protection');
 await run('restoreRecovery()');assert(!run('recoveryConflict'));
@@ -54,5 +54,17 @@ let n=run('items.length');els.gameDemo.click();assert(openedDemo.endsWith('?demo
 const fixture=process.env.VGA_TEST_PROJECT;if(fixture){sandbox.oldDoc=JSON.parse(fs.readFileSync(fixture,'utf8'));const prepared=await run('prepareProjectLoad(oldDoc)');sandbox.prepared=prepared;run('commitProjectLoad(prepared)');assert.equal(run('plan.count'),21);assert.equal(run('animationGroups.length'),8);const restored=await run('makeProjectDocument({quiet:true})');assert.equal(restored.sources.length,1);assert.equal(restored.format,565);run('setFormat(256)');const idx=await run('makeProjectDocument({quiet:true})');assert.equal(idx.indexedSnapshot.frames.length,21);console.log('PASS legacy 21-frame project + 8 groups, IDX8 conversion');}
 run('resetWorkspace()');assert.equal(run('items.length+tileMaps.length+rigModels.length+animationGroups.length'),0);assert.equal((await run('makeProjectDocument({quiet:true})')).sources.length,0);console.log('PASS new empty project');
 run("setUILanguage('en',false)");assert.equal(run('localeText("Файл")'),'File');assert.equal(run('localeText("1 файлов · 1 кадров",true)'),'1 file · 1 frame');assert.equal(run('localeText("Карта.png",true,["Карта.png"])'),'Карта.png');assert.equal(run('localeText("Маска: прозрачность")'),'Mask: transparent');run("setUILanguage('ru',false)");assert.equal(run('localeText("Файл")'),'Файл');console.log('PASS locale dictionary, dynamic counts and resource labels');
+// Asset Manager metadata is optional, validated and independent of the source data.
+assert.equal(run("assetValidate(null).folders.length"),0);
+assert.throws(()=>run("assetValidate({version:1,serial:1,folders:[{id:1,name:'A'},{id:1,name:'B'}],entries:[]})"),/folder ID/);
+assert.throws(()=>run("assetValidate({version:1,serial:0,folders:[],entries:[['image:1',{folder:3}]]})"),/folder reference/);
+const sample=await run("loadImageURL(png,'asset.png')");
+sandbox.sample=sample;run("items=[sample];selected=0;syncControls();render();");
+run("assetMeta=assetValidate({version:1,serial:1,folders:[{id:1,name:'Heroes'}],entries:[['image:'+sample.uid,{folder:1,alias:'Hero',tags:['player','blue']}]]})");
+const doc2=await run('makeProjectDocument({quiet:true})');assert.equal(doc2.assetManager.folders[0].name,'Heroes');assert.equal(doc2.assetManager.entries[0][1].alias,'Hero');
+assert.equal(run("assetFilter(assetCatalog({items,plan:projectPlan(items,format),groups:[],maps:[],palettes:[],rigs:[],fx:[],sounds:[],format,audioBits:16}),assetMeta,'player','image','1').length"),1);
+sandbox.doc2=doc2;const saved2=await run('prepareProjectLoad(doc2)');sandbox.saved2=saved2;run('commitProjectLoad(saved2)');assert.equal(run('assetMeta.entries[0][1].alias'),'Hero');
+run('assetForget("image:"+items[0].uid)');assert.equal(run('assetDocument().entries.length'),0);run('resetWorkspace()');assert.equal(run('assetMeta.folders.length'),0);
+console.log('PASS Asset Manager metadata, validation, search and project round trip');
 console.log('ALL WORKSPACE TESTS PASSED');
 })().catch(e=>{console.error(e);process.exitCode=1});
