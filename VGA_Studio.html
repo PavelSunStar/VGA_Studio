@@ -6352,7 +6352,7 @@ function levelAnimLoad(a=null){$('levelAnimRate').value=String(a?.rate??100);$('
 function levelAnimGroup(){return animationGroups.find(g=>g.id===Number($('levelAnimGroup').value));}
 function levelAnimStrip(){
   const area=$('levelAnimStrip');area.innerHTML='';const g=levelAnimGroup(),r=g&&resolveAnimationGroup(g,tileFrames());if(!g)return;
-  for(let i=0;i<Math.min(32,g.refs.length);i++){const f=plan.frames[r.sequence[i]],t=tileTiles.get(f?.refKey),b=document.createElement('button');b.type='button';b.dataset.pos=String(i);b.title='#'+(i+1)+' · '+(g.refs[i].durationMs||Math.round(1000/g.fps))+' ms';if(t){const im=document.createElement('img');im.src=t.url;im.alt='#'+(f.global+1);b.append(im);}const label=document.createElement('span');label.textContent=f?'#'+(f.global+1):'—';b.append(label);b.onclick=()=>{const wanted=g.refs.slice(0,i).reduce((n,s)=>n+(s.durationMs||Math.round(1000/g.fps)),0),a=levelAnimDraft();levelAnimSeekTo(Math.max(0,Math.ceil((wanted-a.phase*100)*100/a.rate)));};area.append(b);}
+  for(let i=0;i<Math.min(32,g.refs.length);i++){const f=plan.frames[r.sequence[i]],t=tileTiles.get(f?.refKey),b=document.createElement('button');b.type='button';b.dataset.pos=String(i);b.title='#'+(i+1)+' · '+(g.refs[i].durationMs||Math.round(1000/g.fps))+' ms';if(t){const im=document.createElement('img');im.src=t.url;im.alt='#'+(f.global+1);b.append(im);}const label=document.createElement('span');label.textContent=f?'#'+(f.global+1):'—';b.append(label);b.onclick=()=>{const duration=s=>s.durationMs||Math.round(1000/g.fps),wanted=g.refs.slice(0,i).reduce((n,s)=>n+duration(s),0),a=levelAnimDraft(),period=g.refs.reduce((n,s)=>n+duration(s),0)+(g.mode==='pingpong'&&g.refs.length>2?g.refs.slice(1,-1).reduce((n,s)=>n+duration(s),0):0);let delta=wanted-a.phase*100;if(g.mode!=='once')delta=(delta%period+period)%period;levelAnimSeekTo(Math.max(0,Math.ceil(delta*100/a.rate)));};area.append(b);}
 }
 function levelAnimPreviewDraw(){
   const c=$('levelAnimPreview'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;
@@ -6383,7 +6383,7 @@ function levelAssignAnimation(){
   const i=m.animated.findIndex(a=>a.key===tileSelectedKey);if(i<0&&m.animated.length>=LEVEL_MAX_ANIMATED){tileMessage('Лимит анимированных тайлов.',true);return;}
   const a={key:tileSelectedKey,groupId:g.id,...tileAnimOptions(levelAnimDraft())};tilePush();
   if(i>=0)m.animated[i]=a;else m.animated.push(a);
-  $('levelAnimate').checked=true;if(!levelAnimPaused)levelStartAnimation();levelSyncAnimated();tileDraw();
+  $('levelAnimate').checked=true;if(!levelAnimPaused)levelStartAnimation();tileSync();tileDraw();
 }
 function levelAnimCreateGroup(){
   if(busy||animationGroups.length>=MAX_ANIM_GROUPS)return;

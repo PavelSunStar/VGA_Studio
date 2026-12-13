@@ -18,6 +18,7 @@ jobs:
       - run: node tests/test_release.cjs
       - run: node tests/test_runtime.cjs
       - run: npx playwright install --with-deps chromium
+      - run: node tests/animated_tiles_smoke.cjs
       - run: node tests/browser_smoke.cjs
       - run: node tests/language_smoke.cjs
       - run: node tests/asset_manager_smoke.cjs
@@ -26,4 +27,3 @@ jobs:
       - run: node tests/animation_pro_smoke.cjs
       - run: node tests/palette_pro_smoke.cjs
       - run: node tests/tile_pro_smoke.cjs
-      - run: node tests/animated_tiles_smoke.cjs
