@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.14.0 — 2026-12-13
+
+- Expand Palette Studio with inclusive color ranges, gradient endpoints, exact replacement, reverse, clipboard and bounded LUT undo/redo.
+- Add range lock/unlock, used-color and pixel usage indicators, direct range-to-cycle setup, named bank renaming and side-by-side indexed preview against a bank or original quantization.
+- Add independent group playback with per-step timing, loop modes and mirroring; phase scrub and LUT edits during cycling.
+- Add GPL export and bounded GPL/HEX range import; import working-only palette JSON as a bank.
+- Preserve exact indexed snapshot, existing project schema and Arduino exports; add RU/EN and dedicated browser regression.
+
 ## v3.13.0 — 2026-12-13
 
 - Add Animation Pro timeline inside the frame editor, with paginated frame thumbnails and clickable per-frame layer rows.
