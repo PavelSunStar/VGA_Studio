@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.24.0 — 2026-12-13
+
+- Add APU Channel Studio, a five-channel mixer for actual pre-mix APU taps from both NES Capture and NSF/NSFe playback.
+- Per-channel activity, mute/solo/gain, range trim, fades and master gain, current/solo WAV and six-WAV ZIP with settings, persistent SFX sample import. Preserve untouched original PCM; nonlinear remix means solo channels are not additive stems.
+- Original executable five-channel demo including synthetic DMC loop, RU/EN, core and Chromium regression; project format unchanged.
+
 ## v3.23.0 — 2026-12-13
 
 - Add NES Music Studio: NSF1/NSFe parser, track labels and metadata, playlist, custom NTSC timing, flat/banked memory, isolated JSNES 6502/APU execution with progress/cancel and bounded render.

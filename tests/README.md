@@ -27,6 +27,8 @@ node tests/meta_smoke.cjs
 node tests/scroll_smoke.cjs
 node tests/nsf_core.cjs
 node tests/nsf_smoke.cjs
+node tests/apu_core.cjs
+node tests/apu_smoke.cjs
 ```
 
 - `test_release.cjs`: workspace lifecycle, mocked IndexedDB recovery transactions (including conflict and quota failure), menu actions, mask previews and unchanged binary data, demo URL isolation, and empty workspace.
@@ -66,3 +68,6 @@ The browser test does not require a physical ESP32. Hardware rendering and timin
 
 - `nsf_core.cjs`: synthetic NSF1/NSFe parser, two original distinct tracks, APU output, bank remap, malformed input and bounded execution.
 - `nsf_smoke.cjs`: Chromium worker render, track selection, PCM/trace downloads, playback, MIDI/SFX project transfer, recovery, EN UI and isolated demo.
+
+- `apu_core.cjs`: five actual DAC streams including synthetic DMC, original PCM equality, mute/gain/solo, fade and crop, malformed settings and live ROM capture.
+- `apu_smoke.cjs`: five visible mixer lanes, NSF worker stream, solo/mute/gain/trim, preview, WAV/ZIP downloads, SFX import/recovery, ROM capture and isolated bilingual demo.
