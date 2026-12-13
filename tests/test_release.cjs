@@ -41,7 +41,7 @@ function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buf
 for(let i=0;i<150&&!run('recoveryReady');i++)await pause(20);
 assert(run('recoveryReady'));assert.equal(run('items.length'),1);assert(run('workspaceIdle()'));console.log('PASS boot + recovery init');
 els.menuFile.click();assert.equal(els.menuFileList.hidden,false);els.menuView.click();assert.equal(els.menuFileList.hidden,true);assert.equal(els.menuViewList.hidden,false);console.log('PASS menus');
-run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.15.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
+run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.16.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
 run("$('width').value=80;resizeBy('width')");assert.equal(run('items[0].t.w'),80);await run('restoreRecovery()');assert.equal(run('items[0].t.w'),160);console.log('PASS restore snapshot');
 run("$('width').value=96;resizeBy('width')");savedRecord={...savedRecord,id:'other-tab'};assert.equal(await run('recoveryCheckpoint(true)'),false);assert(run('recoveryConflict'));assert.equal(savedRecord.id,'other-tab');console.log('PASS conflict protection');
 await run('restoreRecovery()');assert(!run('recoveryConflict'));
@@ -178,5 +178,22 @@ const mapdoc=await run('makeProjectDocument({quiet:true})');sandbox.mapdoc=mapdo
 run('closeTileEditor();commitProjectLoad(mapPrep)');assert.equal(run('tileMaps[0].layers.length'),3);assert.equal(run('tileMaps[0].collision[3*tileMaps[0].w+4]'),2);
 console.log('PASS Tile Pro primitives, clipboard, undo/redo, collisions, parallax, Tiled exchange and exact map restore');
 
+// Animated tiles: stable group references, integer rate/phase parity, bounded per-cell sample cache, project restore.
+assert(run(`(()=>{const a={key:'1/single',groupId:1,rate:200,phase:1,stagger:true},m={animated:[a]},times=[];
+const l=tileAnimLookup(m,50,(id,t)=>{times.push(t);return {frame:t};});
+if(tileAnimAt(l,a.key,0,0).frame!==200||tileAnimAt(l,a.key,2,0).frame!==300||tileAnimAt(l,a.key,0,0).frame!==200||times.length!==2)return false;
+if(tileAnimEncoded(a).join(',')!=='6,129'||tileAnimEncoded({}).join(',')!=='0,0')return false;
+const v=levelValidateExtras({animated:[a]},4,4,3,3,3);if(JSON.stringify(v.animated[0])!==JSON.stringify(a))return false;
+try{levelValidateExtras({animated:[{...a,rate:33}]},4,4,3,3,3);return false;}catch(e){}
+return true;})()`));
+run('openTileEditor()');
+run("var taG={id:++groupSerial,name:'TREE_TEST',fps:8,mode:'pingpong',refs:frameRefs([0,0],tileFrames())};animationGroups.push(taG);levelSyncAnimated();$('levelAnimGroup').value=String(taG.id);$('levelAnimRate').value='200';$('levelAnimPhase').value='100';$('levelAnimStagger').checked=true;levelAssignAnimation()");
+assert.equal(run('tileActive().animated[0].rate'),200);assert(run('tileActive().animated[0].stagger'));
+run('tileHistory(false)');assert.equal(run('tileActive().animated.length'),0);run('tileHistory(true)');assert.equal(run('tileActive().animated[0].phase'),1);
+run('levelAnimSeekTo(50)');assert.equal(run('levelElapsed'),50);assert(run('levelAnimPaused'));
+assert(run("levelExtrasHeader(tileActive(),tileFrames(),animationGroups,'Test').includes('Test_TileAnimRate[]')"));
+const animMapDoc=await run('makeProjectDocument({quiet:true})');sandbox.animMapDoc=animMapDoc;const animMapPrep=await run('prepareProjectLoad(animMapDoc)');sandbox.animMapPrep=animMapPrep;run('closeTileEditor();commitProjectLoad(animMapPrep)');
+assert(run('tileMaps[0].animated[0].rate===200&&tileMaps[0].animated[0].phase===1&&tileMaps[0].animated[0].stagger'));
+console.log('PASS Animated tile timing, per-cell phase, project validation, bindings, undo and project restore');
 console.log('ALL WORKSPACE TESTS PASSED');
 })().catch(e=>{console.error(e);process.exitCode=1});

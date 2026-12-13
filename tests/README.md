@@ -1,6 +1,6 @@
 # Regression tests
 
-These tests use only synthetic sprites and the original built-in editor demos. No user project is downloaded or committed.
+The runtime regression additionally compiles the generated C/C++ source using GCC and G++ (C11/C++11). These tests use only synthetic sprites and the original built-in editor demos. No user project is downloaded or committed.
 
 ```sh
 npm install --no-save @napi-rs/canvas@0.1.100 jszip@3.10.1 playwright@1.62.1
@@ -15,6 +15,7 @@ node tests/layer_studio_smoke.cjs
 node tests/animation_pro_smoke.cjs
 node tests/palette_pro_smoke.cjs
 node tests/tile_pro_smoke.cjs
+node tests/animated_tiles_smoke.cjs
 ```
 
 - `test_release.cjs`: workspace lifecycle, mocked IndexedDB recovery transactions (including conflict and quota failure), menu actions, mask previews and unchanged binary data, demo URL isolation, and empty workspace.
@@ -34,6 +35,9 @@ node tests/tile_pro_smoke.cjs
 - `palette_pro_smoke.cjs`: indexed range selection, RGB565 gradient, unchanged index bytes, A/B comparison, bank rename, HEX import, phase scrubbing and live edits, quantization locks, GPL download, recovery and bilingual UI.
 
 - `tile_pro_smoke.cjs`: tile painting, selection/clipboard and movement, undo/redo, collision generation, layer duplication, Auto Tile, minimap/camera, Tiled ZIP/JSON round trip, recovery and RU/EN.
+
+- `animated_tiles_smoke.cjs`: direct group creation, independent speed/phase/stagger, exact per-cell colors, camera preview, pause/resume/restart/scrub, recovery, bilingual controls and isolated demo.
+- `native_animated_tile.cpp`: compiled by `test_runtime.cjs` against the generated runtime; compares RGB565 output at six time points with JavaScript, including legacy bindings.
 
 Optional: `VGA_TEST_PROJECT=/path/to/reference.vgaproject node tests/test_release.cjs` tests legacy compatibility with the author's local 21-frame, 8-group reference project. That private fixture is not included in the repository.
 
