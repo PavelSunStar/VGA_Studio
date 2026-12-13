@@ -18,9 +18,11 @@ jobs:
       - run: node tests/test_release.cjs
       - run: node tests/test_runtime.cjs
       - run: node tests/capture_core.cjs
+      - run: node tests/meta_core.cjs
       - run: npx playwright install --with-deps chromium
       - run: node tests/nes_studio_smoke.cjs
       - run: node tests/capture_smoke.cjs
+      - run: node tests/meta_smoke.cjs
       - run: node tests/midi_studio_smoke.cjs
       - run: node tests/scene_studio_smoke.cjs
       - run: node tests/animated_tiles_smoke.cjs
