@@ -41,7 +41,7 @@ function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buf
 for(let i=0;i<150&&!run('recoveryReady');i++)await pause(20);
 assert(run('recoveryReady'));assert.equal(run('items.length'),1);assert(run('workspaceIdle()'));console.log('PASS boot + recovery init');
 els.menuFile.click();assert.equal(els.menuFileList.hidden,false);els.menuView.click();assert.equal(els.menuFileList.hidden,true);assert.equal(els.menuViewList.hidden,false);console.log('PASS menus');
-run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.13.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
+run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.14.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
 run("$('width').value=80;resizeBy('width')");assert.equal(run('items[0].t.w'),80);await run('restoreRecovery()');assert.equal(run('items[0].t.w'),160);console.log('PASS restore snapshot');
 run("$('width').value=96;resizeBy('width')");savedRecord={...savedRecord,id:'other-tab'};assert.equal(await run('recoveryCheckpoint(true)'),false);assert(run('recoveryConflict'));assert.equal(savedRecord.id,'other-tab');console.log('PASS conflict protection');
 await run('restoreRecovery()');assert(!run('recoveryConflict'));
@@ -125,5 +125,33 @@ const tdoc=await run('makeProjectDocument({quiet:true})');sandbox.tdoc=tdoc;cons
 assert.equal(run('animationGroups.find(g=>g.name==="FLIGHT").refs.length'),3);assert.equal(run('plan.frames.find(f=>f.refKey==="'+duplicatedTimelineKey+'").studio.layers.length'),2);
 assert(run('plan.frames.find(f=>f.refKey==="'+blankTimelineKey+'").studio.layers.every(l=>l.pixels.every(v=>v===0))'));
 console.log('PASS timeline timing modes, stable references, layer duplication, blank frames, step metadata and project round trip');
+
+// Palette Studio Pro: range operators, quantization locks, import formats and
+// exact animation timing independent of the main preview.
+assert(run(`(()=>{const words=new Uint16Array(256);words[2]=0xF800;words[3]=0x07E0;words[4]=0x001F;
+const out=psProRange(words,1,5,1,new Map([[3,0x07E0]]),true,(_,i)=>0xFFFF);
+if(out[1]!==0||out[3]!==0x07E0||out[2]!==0xFFFF||out[5]!==0xFFFF||words[2]!==0xF800)return false;
+const e=[0,1,2].map(i=>({frame:i,ref:{durationMs:100*(i+1)}}));
+return psProStepAt(e,12,'pingpong',600).frame===1&&psProStepAt(e,12,'loop',600).frame===0&&psProStepAt(e,12,'once',10000).frame===2&&psProStepAt(e,12,'pingpong',800).frame===0;})()`));
+assert.deepEqual(Array.from(run("psProReadText('GIMP Palette\\nName: Test\\n255 0 0 red\\n0 255 0 green','gpl')")),[0xF800,0x07E0]);
+assert.deepEqual(Array.from(run("psProReadText('#0000ff\\nffffff','hex')")),[0x001F,0xFFFF]);
+assert.throws(()=>run("psProReadText('GIMP Palette\\n999 0 0','gpl')"));
+assert.throws(()=>run("psProReadText('#FFFF','hex')"));
+const pc=createCanvas(4,1),pt=pc.getContext('2d');['#ff0000','#00ff00','#0000ff'].forEach((c,i)=>{pt.fillStyle=c;pt.fillRect(i,0,1,1);});sandbox.palPNG=pc.toDataURL();
+await run('resetWorkspace()');await run('(async()=>{const a=await loadImageURL(palPNG,"PaletteTest.png");a.t.singlePal={start:100,count:10};items=[a];selected=0;activeFrame=-1;setFormat(256);syncControls();render();psOpen();})()');
+const paletteRaw=Array.from(run('paletteCache.frames[0].raw'));assert.deepEqual(paletteRaw,[102,101,100,0]);
+run("psProSetRange(100,102);$('psProA').value='#000000';$('psProB').value='#ffffff';psProEdit('gradient')");assert.deepEqual(Array.from(run('psBase().slice(100,103)')),[0,0x8410,65535]);assert.deepEqual(Array.from(run('paletteCache.frames[0].raw')),paletteRaw);
+run('psProUndo()');assert.equal(run('psBase()[102]'),0xF800);run('psProUndo(true)');assert.equal(run('psBase()[102]'),65535);
+run("psAddBank(psBase(),'Metal');$('psBankName').value='Steel';psProRenameBank()");assert.equal(run('paletteBanks[0].name'),'Steel');
+run("psProSetRange(100,102);psProEdit('reverse')");assert.deepEqual(Array.from(run('psBase().slice(100,103)')),[65535,0x8410,0]);
+run("psProSetRange(100,100);psProImportText([0xf800,0x07e0,0x001f])");assert.deepEqual(Array.from(run('psBase().slice(100,103)')),[0xf800,0x07e0,0x001f]);
+run("paletteCycles=[{start:100,count:3,period:100,direction:'left',mode:'step'}];psProScrubTo(100)");assert.deepEqual(Array.from(run('psCurrentPhase.slice(100,103)')),[0x07e0,0x001f,0xf800]);assert.deepEqual(Array.from(run('psBase().slice(100,103)')),[0xf800,0x07e0,0x001f]);assert.deepEqual(Array.from(run('paletteCache.frames[0].raw')),paletteRaw);
+run("psStop();psProSetRange(100,100);psProLockRange(false)");assert.equal(run('paletteLocks.get(100)'),0xf800);assert.equal(run('paletteCache.base[100]'),0xf800);
+const lockedRaw=Array.from(run('paletteCache.frames[0].raw'));
+run("psProSetRange(99,101);$('psProA').value='#112233';$('psProB').value='#445566';psProEdit('gradient')");assert.equal(run('psBase()[100]'),0xf800);assert.deepEqual(Array.from(run('paletteCache.frames[0].raw')),lockedRaw);
+const pdoc=await run('makeProjectDocument({quiet:true})');assert.equal(pdoc.paletteStudio.banks[0].name,'Steel');assert.equal(pdoc.paletteStudio.cycles.length,1);assert.equal(pdoc.paletteStudio.locks[0][0],100);
+sandbox.pdoc=pdoc;const pprep=await run('prepareProjectLoad(pdoc)');sandbox.pprep=pprep;run('psClose();commitProjectLoad(pprep);psOpen()');assert.deepEqual(Array.from(run('paletteCache.frames[0].raw')),lockedRaw);assert.equal(run('psBase()[100]'),0xf800);
+assert.equal(run('paletteCache.maskIndex'),0);assert.equal(run('paletteCache.frames[0].raw[3]'),0);run('psClose()');console.log('PASS Palette Pro range, LUT invariance, history, import parsing, banks, cycling, locks and exact project restore');
+
 console.log('ALL WORKSPACE TESTS PASSED');
 })().catch(e=>{console.error(e);process.exitCode=1});

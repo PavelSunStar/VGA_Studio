@@ -55,6 +55,16 @@ The frame editor now supports up to 16 full-size RGBA layers per frame. Add, dup
 
 Only normal source-over blending is supported in this release. Locked or hidden active layers cannot be painted; merge down is restricted to two visible/unlocked layers. Flattening removes hidden layers after confirmation. Layers are local to each frame, not yet synchronized across an animation timeline. The optional layer records accompany the existing flattened RGBA record; older versions can render that composite but do not preserve layer editability when resaving.
 
+## Palette Studio Pro / Палитры RGB565
+
+Open **IDX · 8 → Palette Studio Pro**. Click a slot or Shift-click a second slot to select an inclusive color range; use the numeric endpoints or Frame range (an automatic allocation selects one contiguous free run). Select gradient endpoints A/B to interpolate in RGB565, replace exact A with B, reverse the editable slots, or copy/paste palette words starting at the selected range. Bulk edits skip the transparency index and optionally skip quantization locks. Undo/Redo (up to 32 changes per dialog session) affects working LUT edits, not renames, bank creation or requantization.
+
+Save/name/rename up to 32 full 256-word bank variants, compare the working palette against the original quantization or a named bank using the same indexed frame, and select any existing animation group. Playback respects FPS, per-step durations, loop/once/ping-pong and X/Y mirroring. Palette Cycling supports stepping, smooth interpolation, selecting a range from the grid, manually scrubbing a phase and committing the phase to the LUT. Preview animation is local; it does not rewrite the pixels or the bank. To update a named bank, click Update selected.
+
+Lock/Unlock reserves RGB565 words during automatic quantization; changing a lock **can recalculate index bytes**. LUT edits, bank switching and cycling do not remap them. Only the working LUT and actual project data persist; selection, comparison, phase, clipboard and undo are temporary.
+
+Import an RGB565 512-byte little-endian .bin bank or VGA Studio JSON banks; a JSON document with only a working LUT imports that LUT as a named bank. Import GIMP .gpl or RGB888 .hex (one 6-digit color per line) into the working palette beginning at the selected start index. Range imports preserve transparency and optional locks without shifting slots; overflow is rejected. Export full working LUT as .gpl, .bin, .h or JSON. Existing .vgaproject schema and runtime/ESP32 exports are unchanged.
+
 ## Animation Pro / Временная шкала
 
 Open **Frame editor → Timeline**. A timeline under the drawing canvas shows frame thumbnails and the layer stack of each frame. Select a named animation group or browse all project frames. Create a group from the current frame, append existing references, create a transparent frame, duplicate a frame with independent pixel/layer data, repeat a step without duplicating an asset, reorder by arrows or drag-and-drop, and remove a step without deleting its sprite. When switching frames with the timeline open, the editor applies the current draft automatically; failed Apply prevents the switch.
@@ -91,7 +101,7 @@ The goal is to **prepare assets on the PC so that the microcontroller can spend 
 | **Image processing** | Dithering and color reduction, including ordered Bayer and Floyd–Steinberg methods. |
 | **Sprite tools** | Mark and edit regions of sprite sheets, define individual frames, and prepare sprite assets. |
 | **Pixel / frame editing** | Adjust artwork at pixel level and refine animation frames. |
-| **Palette Studio** | Inspect and edit indexed colors, palette banks, transparency entries, and palette cycling. |
+| **Palette Studio Pro** | RGB565 range edits, named bank comparisons, exact indexed preview, locks, palette cycling and import/export. |
 | **Animation tools** | Define frame sequences, playback timing, and animation groups. |
 | **Tile Map editor** | Build tile-based maps with layers and collision information. |
 | **Rig and animation tools** | Experiment with joint-based character animation and related 2D/2.5D workflows. |
