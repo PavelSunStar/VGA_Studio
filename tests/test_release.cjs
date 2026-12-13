@@ -41,7 +41,7 @@ function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buf
 for(let i=0;i<150&&!run('recoveryReady');i++)await pause(20);
 assert(run('recoveryReady'));assert.equal(run('items.length'),1);assert(run('workspaceIdle()'));console.log('PASS boot + recovery init');
 els.menuFile.click();assert.equal(els.menuFileList.hidden,false);els.menuView.click();assert.equal(els.menuFileList.hidden,true);assert.equal(els.menuViewList.hidden,false);console.log('PASS menus');
-run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.18.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
+run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.19.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
 run("$('width').value=80;resizeBy('width')");assert.equal(run('items[0].t.w'),80);await run('restoreRecovery()');assert.equal(run('items[0].t.w'),160);console.log('PASS restore snapshot');
 run("$('width').value=96;resizeBy('width')");savedRecord={...savedRecord,id:'other-tab'};assert.equal(await run('recoveryCheckpoint(true)'),false);assert(run('recoveryConflict'));assert.equal(savedRecord.id,'other-tab');console.log('PASS conflict protection');
 await run('restoreRecovery()');assert(!run('recoveryConflict'));
@@ -228,5 +228,15 @@ run('midHistory(false)');assert.equal(run('midNotes.length'),2);run('midHistory(
 run("midClose()");const midiDoc=await run('makeProjectDocument({quiet:true})');assert.equal(midiDoc.midiStudio.songs.length,1);sandbox.midiDoc=midiDoc;const midiPrep=await run('prepareProjectLoad(midiDoc)');sandbox.midiPrep=midiPrep;run('commitProjectLoad(midiPrep)');assert.equal(run('midiSongs[0].events.length'),midiDoc.midiStudio.songs[0].events.length);
 assert(run("assetKeys().has('midi:1')"));run('amCollect()');assert(run("amRecords.some(r=>r.type==='midi'&&r.id===1)"));
 console.log('PASS MIDI parsing, tempo and running status, SMF roundtrip, UART timing, editor, asset storage and project restore');
+// Original NES fixture: header, CHR planes, attributes, APU notes and LSB-first DPCM.
+assert(run(`(()=>{const b=new Uint8Array(16+512+16384+8192);b.set([78,69,83,26,1,1,0x34,0x20]);b[16+512+16384]=128;b[16+512+16384+8]=64;const r=nesParse(b),t=nesDecodeTile(r.chr,0);return r.mapper===35&&r.trainer&&r.chrOffset===16912&&t[0]===1&&t[1]===2&&t[2]===0;})()`));
+assert(run(`(()=>{const b=new Uint8Array(16+16384+8192);b.set([78,69,83,26,1,52,0,8,0x21,0xf0,0,7]);const r=nesParse(b);return r.format==='NES 2.0'&&r.mapper===256&&r.submapper===2&&r.chrSize===8192&&r.chrRAM===8192;})()`));
+assert(run(`(()=>{const chr=new Uint8Array(4096),nt=new Uint8Array(1024),pal=nesDefaultPalette();chr[0]=255;nt[960]=228;const m=nesMap(chr,0,nt,pal);return m.cells.length===960&&m.cells[0]!==m.cells[2]&&m.cells[0]!==m.cells[64]&&m.cells[2]!==m.cells[66]&&m.variants[m.cells[2]-1].rgba[0]===NES_RGB[pal[5]][0]})()`));
+assert(run(`(()=>{const d=nesDemoData(),m=nesTraceMIDI(d.trace,1,'Test'),n=midiNotes(m),a=nesTracePCM(d.trace),p=nesPPU(d.ppu);return n.length===24&&n[0].p===60&&a.length===46305&&a.some(x=>Math.abs(x)>.01)&&p.nt.length===4&&p.palette.length===32;})()`));
+assert(run(`(()=>{const a=nesDPCM(new Uint8Array([1]),0,1,'NTSC',0,64);return a[0]===2/64&&a.at(-1)<0;})()`));
+assert.throws(()=>run('nesParse(new Uint8Array(16))'),/Invalid/);
+assert.throws(()=>run('nesTrace({})'),/Invalid/);
+assert.throws(()=>run('nesDPCM(new Uint8Array(1),0,2,"NTSC",0)'),/Invalid/);
+console.log('PASS NES headers, CHR bitplanes, PPU attributes, audio trace and DPCM');
 console.log('ALL WORKSPACE TESTS PASSED');
 })().catch(e=>{console.error(e);process.exitCode=1});
