@@ -10,6 +10,7 @@ npx playwright install chromium
 node tests/browser_smoke.cjs
 node tests/language_smoke.cjs
 node tests/asset_manager_smoke.cjs
+node tests/pixel_editor_smoke.cjs
 ```
 
 - `test_release.cjs`: workspace lifecycle, mocked IndexedDB recovery transactions (including conflict and quota failure), menu actions, mask previews and unchanged binary data, demo URL isolation, and empty workspace.
@@ -19,6 +20,8 @@ node tests/asset_manager_smoke.cjs
 - `language_smoke.cjs`: instant RU/EN switching, dynamic interface text, source name preservation, unchanged project document, recovery and language persistence.
 
 - `asset_manager_smoke.cjs`: real-browser catalog previews, sorting/view controls, folder creation/rename/removal, tags, aliases, search, stable pixel data and IDs, persisted organization, bilingual interface, append import and resource navigation.
+
+- `pixel_editor_smoke.cjs`: blank canvas creation, exact pixels for shapes and symmetry, selection/move, copy/cut/paste, outline, hardware color quantization, PNG download, recovery, bilingual controls and catalog integration.
 
 Optional: `VGA_TEST_PROJECT=/path/to/reference.vgaproject node tests/test_release.cjs` tests legacy compatibility with the author's local 21-frame, 8-group reference project. That private fixture is not included in the repository.
 

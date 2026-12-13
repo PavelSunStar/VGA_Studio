@@ -21,3 +21,4 @@ jobs:
       - run: node tests/browser_smoke.cjs
       - run: node tests/language_smoke.cjs
       - run: node tests/asset_manager_smoke.cjs
+      - run: node tests/pixel_editor_smoke.cjs
