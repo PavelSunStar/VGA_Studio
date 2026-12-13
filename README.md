@@ -220,3 +220,14 @@ Issues, bug reports, ideas, and pull requests are welcome. When reporting an exp
 VGA Studio is distributed under the [MIT License](LICENSE).
 
 **Author:** [PavelSunStar](https://github.com/PavelSunStar)
+
+### Scene Studio Pro (v3.17.0)
+
+Open **Scene Studio** from the main toolbar or Tile Map. Select a level; add a decoration and assign any existing sprite or animation group. Decorations live at pixel coordinates, independently of tile cells. The hierarchy, inspector, layer selection, Z order, scaling, mirroring, opacity, optional grid snapping, motion path, timeline and 320 × 240 camera preview share the project's maps and undo/redo history.
+
+- Up to 128 decorations per map, 48 bytes each in the optional `DECO` binary pack section (plus names in the string table). Draw order: map layer, then the layer's tiles, then decorations in ascending Z and ID order. Existing foreground split applies in Game Preview. Parallax follows the host layer.
+- A motion path is a linear start/end segment (once, loop or ping-pong), 100–60,000 ms per leg. Animation speed/phase are independent of path timing. The editor camera is a temporary preview, not a scripted camera trajectory.
+- Game objects and collision cells remain in Tile Map's grid; decorations are visual only. Project files retain scene instances and stable sprite/group references. Deleting a layer deletes its decorations (undoable); duplicating a layer copies tiles only. Resizing clamps decoration and path coordinates.
+- Build Studio exports the updated C/C++ runtime and optional `DECO` metadata; old packs without it render as before. Use the newly exported runtime on ESP32. Native intermediate opacity uses ordered coverage instead of alpha blending. Standalone map JSON and C headers include decoration metadata; Tiled export omits decorations after a warning.
+- [Isolated scene demo](https://pavelsunstar.github.io/VGA_Studio/VGA_Studio.html?demo=scene): animated courtyard with free-positioned trees, banners, moving spectators and torches. It never restores or replaces your main project.
+

@@ -16,6 +16,7 @@ node tests/animation_pro_smoke.cjs
 node tests/palette_pro_smoke.cjs
 node tests/tile_pro_smoke.cjs
 node tests/animated_tiles_smoke.cjs
+node tests/scene_studio_smoke.cjs
 ```
 
 - `test_release.cjs`: workspace lifecycle, mocked IndexedDB recovery transactions (including conflict and quota failure), menu actions, mask previews and unchanged binary data, demo URL isolation, and empty workspace.
@@ -42,3 +43,5 @@ node tests/animated_tiles_smoke.cjs
 Optional: `VGA_TEST_PROJECT=/path/to/reference.vgaproject node tests/test_release.cjs` tests legacy compatibility with the author's local 21-frame, 8-group reference project. That private fixture is not included in the repository.
 
 The browser test does not require a physical ESP32. Hardware rendering and timing still need separate on-device validation.
+
+- `scene_studio_smoke.cjs`: scene editor hierarchy, properties, path sampling, undo/redo, project recovery, English UI and isolated demo. `test_runtime.cjs` also compiles `native_scene_decor.cpp` and compares exported DECO rendering against JS motion, rate/phase, Z and visibility.

@@ -41,7 +41,7 @@ function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buf
 for(let i=0;i<150&&!run('recoveryReady');i++)await pause(20);
 assert(run('recoveryReady'));assert.equal(run('items.length'),1);assert(run('workspaceIdle()'));console.log('PASS boot + recovery init');
 els.menuFile.click();assert.equal(els.menuFileList.hidden,false);els.menuView.click();assert.equal(els.menuFileList.hidden,true);assert.equal(els.menuViewList.hidden,false);console.log('PASS menus');
-run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.16.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
+run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.17.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
 run("$('width').value=80;resizeBy('width')");assert.equal(run('items[0].t.w'),80);await run('restoreRecovery()');assert.equal(run('items[0].t.w'),160);console.log('PASS restore snapshot');
 run("$('width').value=96;resizeBy('width')");savedRecord={...savedRecord,id:'other-tab'};assert.equal(await run('recoveryCheckpoint(true)'),false);assert(run('recoveryConflict'));assert.equal(savedRecord.id,'other-tab');console.log('PASS conflict protection');
 await run('restoreRecovery()');assert(!run('recoveryConflict'));
@@ -195,5 +195,20 @@ assert(run("levelExtrasHeader(tileActive(),tileFrames(),animationGroups,'Test').
 const animMapDoc=await run('makeProjectDocument({quiet:true})');sandbox.animMapDoc=animMapDoc;const animMapPrep=await run('prepareProjectLoad(animMapDoc)');sandbox.animMapPrep=animMapPrep;run('closeTileEditor();commitProjectLoad(animMapPrep)');
 assert(run('tileMaps[0].animated[0].rate===200&&tileMaps[0].animated[0].phase===1&&tileMaps[0].animated[0].stagger'));
 console.log('PASS Animated tile timing, per-cell phase, project validation, bindings, undo and project restore');
+// Scene decoration core and actual editor UI transactions, project round-trip and shared map history.
+assert(run(`(()=>{const m=tileCreateMap(1,'Scene',4,4,16,16),d=sceneDecorValidate({id:1,name:'Bird',key:'1/single',layer:1,x:5,y:7,w:20,h:22,z:-3,path:{mode:'pingpong',x:25,y:27,ms:1000}},m);m.decor=[d];
+if(sceneDecorPosition(d,500).x!==15||sceneDecorPosition(d,1500).x!==15||sceneDecorPosition(d,2000).x!==5)return false;
+const c=tileCopyMap(m);c.decor[0].path.x=1;if(d.path.x!==25)return false;
+sceneDecorInsertLayer(m,1);if(d.layer!==2)return false;sceneDecorSwapLayers(m,0,2);if(d.layer!==0)return false;sceneDecorRemoveLayer(m,1);
+tileResizeMap(m,1,1,16,16);if(d.path.x!==15||d.path.y!==15)return false;
+try{sceneDecorList({decor:[d,d]},m,1,0,0);return false;}catch(e){}
+const r=sceneDecorPixelRect({w:2,h:3,base:{w:8,h:8},trim:{x:1,y:2}}, {w:16,h:16},true,false);
+return r.x===10&&r.y===4&&r.w===4&&r.h===6;})()`));
+await run('ssOpen()');assert(run("$('ssDialog').open&&!ssBusy"));run('ssAddDecor()');assert.equal(run('ssMap().decor.length'),1);
+run("$('ssX').value='3';$('ssY').value='4';$('ssPathMode').value='pingpong';$('ssEndX').value='30';$('ssEndY').value='12';$('ssPathMs').value='2000';ssApply()");
+assert.equal(run('ssMap().decor[0].x'),3);assert.equal(run('ssMap().decor[0].path.mode'),'pingpong');
+run('ssDuplicate()');assert.equal(run('ssMap().decor.length'),2);run('ssHistory(false)');assert.equal(run('ssMap().decor.length'),1);run('ssHistory(true)');assert.equal(run('ssMap().decor.length'),2);
+run('ssClose()');const sceneDoc=await run('makeProjectDocument({quiet:true})');sandbox.sceneDoc=sceneDoc;const scenePrep=await run('prepareProjectLoad(sceneDoc)');sandbox.scenePrep=scenePrep;run('commitProjectLoad(scenePrep)');assert.equal(run('tileActive().decor.length'),2);assert.equal(run('tileActive().decor[0].path.x'),30);
+console.log('PASS Scene Studio core, editor transactions, motion, trim geometry, history and project round trip');
 console.log('ALL WORKSPACE TESTS PASSED');
 })().catch(e=>{console.error(e);process.exitCode=1});
