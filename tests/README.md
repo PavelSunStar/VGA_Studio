@@ -29,6 +29,8 @@ node tests/nsf_core.cjs
 node tests/nsf_smoke.cjs
 node tests/apu_core.cjs
 node tests/apu_smoke.cjs
+node tests/tracker_core.cjs
+node tests/tracker_smoke.cjs
 ```
 
 - `test_release.cjs`: workspace lifecycle, mocked IndexedDB recovery transactions (including conflict and quota failure), menu actions, mask previews and unchanged binary data, demo URL isolation, and empty workspace.
