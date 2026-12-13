@@ -8,11 +8,14 @@ node tests/test_release.cjs
 node tests/test_runtime.cjs
 npx playwright install chromium
 node tests/browser_smoke.cjs
+node tests/language_smoke.cjs
 ```
 
 - `test_release.cjs`: workspace lifecycle, mocked IndexedDB recovery transactions (including conflict and quota failure), menu actions, mask previews and unchanged binary data, demo URL isolation, and empty workspace.
 - `test_runtime.cjs`: original game demo, resource pack integrity, native pose data, deduplication, three color formats, and Arduino IDE ZIP export.
 - `browser_smoke.cjs`: real Chromium + HTTP origin; IndexedDB recovery after reload, actual menus, file import, mask rendering, isolated demo tab, download, and new project.
+
+- `language_smoke.cjs`: instant RU/EN switching, dynamic interface text, source name preservation, unchanged project document, recovery and language persistence.
 
 Optional: `VGA_TEST_PROJECT=/path/to/reference.vgaproject node tests/test_release.cjs` tests legacy compatibility with the author's local 21-frame, 8-group reference project. That private fixture is not included in the repository.
 

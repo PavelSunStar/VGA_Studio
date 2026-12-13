@@ -18,6 +18,14 @@ The primary target is the **ESP32-S3** and the companion [VGA_esp32](https://git
 
 **[Open the online editor](https://pavelsunstar.github.io/VGA_Studio/)** — no installation required. You can also download the standalone HTML file for local use.
 
+## Interface languages / Язык интерфейса
+
+Use the **RU / EN** selector in the top bar to switch between Russian and English without reloading or changing the open project. The preference is saved locally in the browser. Resource names, pixel values, IDs, and generated C/C++ stay unchanged. The standalone HTML includes its dictionary and works offline.
+
+Переключатель **RU / EN** в верхней панели меняет язык интерфейса без перезагрузки и изменения проекта. Выбор сохраняется в браузере. Имена ресурсов, форматы и экспорт остаются прежними.
+
+Contributors can edit `locales/ru-en.json`, then run `python tools/embed_locales.py` to update the embedded dictionary. Report missed or awkward translations in Issues.
+
 ## Why this project?
 
 Creating graphics for an embedded system is different from drawing for a desktop computer. A small display, limited SRAM/PSRAM, flash storage, and a real-time rendering loop all impose constraints.
