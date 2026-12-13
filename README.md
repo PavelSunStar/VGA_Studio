@@ -222,7 +222,7 @@ VGA Studio is distributed under the [MIT License](LICENSE).
 **Author:** [PavelSunStar](https://github.com/PavelSunStar)
 
 
-### NES Asset Studio (v3.19.0) / Импорт ресурсов NES
+### NES Asset Studio (v3.20.0) / Импорт ресурсов NES
 
 Open **NES Studio** to inspect your own homebrew ROMs and other resources you have permission to edit. Nothing is uploaded; the original ROM remains unchanged. The tool imports assets rather than recreating or running any existing game.
 
@@ -269,3 +269,12 @@ Open **Scene Studio** from the main toolbar or Tile Map. Select a level; add a d
 - Build Studio exports the updated C/C++ runtime and optional `DECO` metadata; old packs without it render as before. Use the newly exported runtime on ESP32. Native intermediate opacity uses ordered coverage instead of alpha blending. Standalone map JSON and C headers include decoration metadata; Tiled export omits decorations after a warning.
 - [Isolated scene demo](https://pavelsunstar.github.io/VGA_Studio/VGA_Studio.html?demo=scene): animated courtyard with free-positioned trees, banners, moving spectators and torches. It never restores or replaces your main project.
 
+
+
+## NES Emulator Capture (3.20.0)
+
+- Open an authorized iNES/NES 2.0 ROM in the **NES Capture** tool or run the [isolated original demo](https://pavelsunstar.github.io/VGA_Studio/VGA_Studio.html?demo=capture). JSNES v2.0.0 runs in a dedicated Web Worker; no CDN or uploaded ROM. Run, pause, advance by one frame and reset. Keyboard: arrows, Z=A, X=B, Enter=Start, Shift=Select.
+- Capture the 256×240 screen, 16 KiB PPU snapshot, 256-byte OAM, active pattern tables and individual transparent 8×8/8×16 OAM sprites including flips. Append a sprite as an editable resource. Send the snapshot to NES Studio, which selects the active background bank/nametable for editable Tile Map import.
+- Record up to 60 seconds of emulator audio as mono PCM 22,050 Hz and up to 50,000 APU writes with approximate timestamps. Download WAV and JSON; send PCM to NES Audio for SFX/MIDI workflows. SFX retains its existing 10-second sample limit. MIDI is approximate (tonal transcription), not a lossless soundtrack conversion. A truncated trace is not used for MIDI.
+- Capture is NTSC, limited to ROMs up to 4 MiB and CHR up to 1 MiB, and the mapper set supported by JSNES. Static PPU snapshots do not reproduce mid-frame banking or scrolling effects and cannot recover full game levels from arbitrary PRG. NSF/NSFe playback and multi-sprite reconstruction are future work. Only imported editable assets persist in project files.
+- JSNES is distributed under Apache-2.0, separate from VGA Studio's MIT license; see [third-party notices](third_party/jsnes/README.md).

@@ -17,8 +17,10 @@ jobs:
       - run: npm install --no-save @napi-rs/canvas@0.1.100 jszip@3.10.1 playwright@1.62.1
       - run: node tests/test_release.cjs
       - run: node tests/test_runtime.cjs
+      - run: node tests/capture_core.cjs
       - run: npx playwright install --with-deps chromium
       - run: node tests/nes_studio_smoke.cjs
+      - run: node tests/capture_smoke.cjs
       - run: node tests/midi_studio_smoke.cjs
       - run: node tests/scene_studio_smoke.cjs
       - run: node tests/animated_tiles_smoke.cjs

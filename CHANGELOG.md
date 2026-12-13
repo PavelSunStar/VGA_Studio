@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.20.0 — 2026-12-13
+
+- Add NES Emulator Capture: locally bundled JSNES 2.0.0 in a dedicated Worker, paused/run/step/reset, keyboard controller and optional live sound.
+- Capture live PPU and OAM, both active pattern tables, transparent 8×8/8×16 sprites with flips, screen PNG, PPU/OAM BIN and editable sprite/Tile Map workflows.
+- Record emulator PCM WAV and bounded APU traces; transfer recordings to NES Audio/SFX/MIDI. Include an original executable 6502 demo and additional core/browser tests. NTSC and supported mappers only; NSF/NSFe not yet supported.
+- Preserve project format; ROMs and captures are transient, imported assets persist. Include Apache-2.0 JSNES license and bundler notices.
+
 ## v3.19.0 — 2026-12-13
 
 - Add NES Asset Studio: parse bounded iNES/NES 2.0, inspect mapper/CHR/PRG, decode CHR tiles and edit palette groups; export raw CHR and PNG, append editable 8×8 frames.
