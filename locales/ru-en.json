@@ -1922,5 +1922,13 @@
   "＋ Создать группу": "+ Create group",
   "＋ Сохранить вариант": "＋ Save variant",
   "＋ Текущий": "＋ Current",
-  "＋ Цикл": "＋ Cycle"
+  "＋ Цикл": "＋ Cycle",
+  "Открыть APU": "Open APU",
+  "Сохранить APU": "Save APU",
+  "Масштаб": "Zoom",
+  "Прокрутка": "Pan",
+  "Весь фрагмент": "Full range",
+  "Временная шкала APU": "APU timeline",
+  "Курсор": "Playhead",
+  "Щелчок — курсор; перетаскивание — границы фрагмента. Ноты приблизительные, по регистрам APU.": "Click to seek; drag to select a range. Notes are approximate, based on APU registers."
 }

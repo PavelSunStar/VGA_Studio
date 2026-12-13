@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.25.0 — 2026-12-13
+
+- APU Channel Studio Pro: source timeline and synchronized channel zoom/pan, drag-to-select crop, seek/playhead, loop preview and approximate tonal notes from the register trace.
+- Lossless standalone .vgaapu recording projects store PCM, five DAC lanes, bounded trace (when available), mute/solo/gain, crop, fades, master, loop and viewport. Main VGA project schema unchanged; SFX assets remain persistent.
+- Export signed 16-bit mono PCM as a C/C++ header with sample rate and count for an external DAC/I2S player. Add project roundtrip, validation, timeline and export regressions. NTSC 2A03 only; no hardware validation.
+
 ## v3.24.0 — 2026-12-13
 
 - Add APU Channel Studio, a five-channel mixer for actual pre-mix APU taps from both NES Capture and NSF/NSFe playback.
