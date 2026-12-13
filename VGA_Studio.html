@@ -496,21 +496,24 @@ header{gap:18px}
 
 .build-dialog{width:min(1320px,97vw);max-width:97vw;max-height:95vh;padding:0;overflow:auto}.build-dialog .tile-heading{position:sticky;top:0;background:#171c26;z-index:2}.build-banner{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:13px 18px;background:#152d33;border-block:1px solid #26505a}.build-banner b{display:block;color:#b4f6ef;font-size:14px}.build-banner small{display:block;margin-top:5px;color:#a1bfc6;font-size:11px}.build-banner #buildStatus{font-size:12px;color:#89ded6;text-align:right}.build-grid{display:grid;grid-template-columns:255px minmax(0,1fr) 246px;gap:12px;padding:14px;background:#131820}.build-settings,.build-main,.build-output{display:flex;flex-direction:column;gap:12px;min-width:0}.build-box{border:1px solid #303a47;background:#1b222d;border-radius:9px;padding:12px;display:flex;flex-direction:column;gap:9px}.build-box label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:#a9b6c6;min-width:0}.build-box input:not([type=checkbox]),.build-box select{width:100%;min-width:0;padding:7px;background:#111820;border:1px solid #394451;border-radius:5px;color:#e3eaf5;font:12px inherit}.build-box .build-check{flex-direction:row;align-items:center;line-height:1.4}.build-check input{accent-color:#56cfc8}.build-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.build-box small,.build-hint,.build-box p,.build-box ol{font-size:11px;line-height:1.55;color:#9baeba;margin:0}.build-box ol{padding-left:17px}.build-title{display:flex;justify-content:space-between;align-items:center;gap:8px}.build-title b{font-size:12px;color:#a3e5df}.build-title small{font-size:10px}.build-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.build-metric{background:linear-gradient(150deg,#263544,#1b222c);border:1px solid #3c4a57;border-radius:8px;padding:12px;min-width:0}.build-metric b{font-size:10px;letter-spacing:1px;color:#9fb1c5;display:block}.build-metric strong{font-size:20px;color:#e9f4fb;display:block;margin:7px 0;white-space:nowrap}.build-metric small{font-size:10px;color:#a4b3c1}.build-meter{height:6px;border-radius:4px;background:#111820;overflow:hidden;margin:8px 0}.build-meter div{height:100%;background:#53d2be;border-radius:4px}.build-metric.over .build-meter div{background:#ff8a75}.build-metric.over strong{color:#ffa28e}.build-table{overflow:auto}.build-table table{width:100%;border-collapse:collapse;text-align:left;font-size:11px;font-variant-numeric:tabular-nums}.build-table th,.build-table td{padding:8px 6px;border-bottom:1px solid #2d3744}.build-table th{color:#8fa4b6;font-size:10px;font-weight:500}.build-table td{color:#e2e8ef}.build-table th:nth-child(n+2),.build-table td:nth-child(n+2){text-align:right;white-space:nowrap}.build-issues{max-height:200px;overflow:auto;display:flex;flex-direction:column;gap:5px}.build-issue{padding:8px;background:#152c2b;color:#a5e1c8;border-radius:5px;font-size:11px;line-height:1.4;overflow-wrap:anywhere}.build-issue.warning{background:#3d3022;color:#ffe1a3}.build-issue.error{background:#40252e;color:#ffb6b6}.build-output pre{font-size:11px;line-height:1.9;margin:0;color:#a6c5e0;white-space:pre-wrap}.build-chips{display:flex;flex-wrap:wrap;gap:5px}.build-chips span{background:#192d39;border:1px solid #395362;padding:4px 6px;border-radius:4px;color:#9ed1de;font-size:10px}@media(max-width:1080px){.build-grid{grid-template-columns:220px minmax(0,1fr)}.build-output{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr)}}@media(max-width:700px){.build-grid{grid-template-columns:1fr}.build-output{grid-template-columns:1fr}.build-metrics{grid-template-columns:1fr 1fr 1fr}.build-metric strong{font-size:14px}.build-banner{align-items:flex-start;flex-direction:column;gap:6px}}
 
+
+/* Workspace menu and local recovery indicator */
+.workspace-menu{position:relative}.workspace-menu-list{position:absolute;top:calc(100% + 6px);left:0;min-width:230px;padding:5px;z-index:90;background:#202632;border:1px solid #384754;border-radius:7px;box-shadow:0 12px 26px #0008}.workspace-menu-list[hidden]{display:none}.workspace-menu-list button{display:block;width:100%;text-align:left;color:var(--text);white-space:nowrap;padding:8px 10px}.workspace-menu-list button:hover,.workspace-menu-list button:focus-visible{background:var(--blue-dim);color:var(--blue);outline:none}.project-info{display:flex;flex-direction:column;gap:3px;align-items:flex-end;max-width:210px}#recoveryStatus{font-size:10px;color:#84cdb4;overflow-wrap:anywhere;line-height:1.2;text-align:right}#recoveryStatus.warn{color:#f1b675}#maskPreview[aria-pressed=true]{color:var(--blue);border-color:#407780}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
   <div class="brand"><div class="brandmark"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="14" rx="2" stroke="#48d2d9" stroke-width="1.5"/><path d="M8 21h8M12 17v4" stroke="#8be5df" stroke-width="1.5" stroke-linecap="round"/><path d="M7 7h3v3H7zM14 7h3v3h-3zM10 11h4v3h-4z" fill="#48d2d9"/></svg></div><div><h1>VGA Studio</h1><small>ESP32 Graphics Workbench</small></div></div>
-  <nav class="menu"><button id="menuFile">Файл</button><button id="menuImage">Изображение</button><button id="menuView">Вид</button></nav>
+  <nav class="menu" aria-label="Главное меню"><div class="workspace-menu"><button id="menuFile" aria-expanded="false" aria-controls="menuFileList">Файл</button><div class="workspace-menu-list" id="menuFileList" hidden><button data-workspace-action="newWorkspace">Новый проект</button><button data-workspace-action="openProject">Открыть проект…</button><button data-workspace-action="saveProject">Сохранить проект…</button><button data-workspace-action="importImages">Добавить изображения…</button><button data-workspace-action="replaceImages">Заменить проект изображениями…</button><button data-workspace-action="recover">Восстановить автокопию</button></div></div><div class="workspace-menu"><button id="menuImage" aria-expanded="false" aria-controls="menuImageList">Изображение</button><div class="workspace-menu-list" id="menuImageList" hidden><button data-workspace-action="crop">Обрезка</button><button data-workspace-action="native">Исходный размер</button><button data-workspace-action="slice">Нарезать сетку</button><button data-workspace-action="map">Sprite Map</button></div></div><div class="workspace-menu"><button id="menuView" aria-expanded="false" aria-controls="menuViewList">Вид</button><div class="workspace-menu-list" id="menuViewList" hidden><button data-workspace-action="fit">Вписать</button><button data-workspace-action="zoomIn">Увеличить</button><button data-workspace-action="zoomOut">Уменьшить</button><button data-workspace-action="checker">Шахматный фон</button><button data-workspace-action="maskPreview">Цвет маски / прозрачность</button></div></div></nav>
   <div class="spacer"></div>
   <div class="project-tools">
-    <span class="project-status" id="projectStatus">Локальный проект</span>
+    <div class="project-info"><span class="project-status" id="projectStatus">Локальный проект</span><span id="recoveryStatus" role="status" title="Автокопия хранится только в браузере">Проверка автокопии…</span></div>
     <button id="projectOpen" class="btn small ghost" title="Открыть проект (.vgaproject) · Ctrl+Shift+O"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M3 7h7l2 2h9v11H3z"/><path d="M3 7V4h8l2 3"/></svg> Открыть проект</button>
     <button id="projectSave" class="btn small primary" title="Сохранить весь проект (.vgaproject) · Ctrl+S"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M4 3h13l3 3v15H4z"/><path d="M8 3v6h8V3M8 21v-8h8v8"/></svg> Сохранить проект</button>
     <input type="file" id="projectInput" accept=".vgaproject,.json,application/json" hidden>
   </div>
-  <span class="version">V3.8.2 · OFFLINE</span>
+  <span class="version">V3.8.3 · LOCAL</span>
 </header>
 <div class="toolbar">
   <button class="btn" id="open"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M3 7h7l2 2h9v11H3z"/><path d="M3 7V4h8l2 3" /></svg> Открыть изображения</button>
@@ -597,6 +600,7 @@ header{gap:18px}
    <button class="btn small ghost anim-toggle" id="animToggle" aria-pressed="false" title="Открыть предпросмотр анимации">▶ Анимация</button>
    <button class="key-btn" id="zoomOut" title="Уменьшить">−</button><span class="zoom" id="zoomValue">100%</span><button class="key-btn" id="zoomIn" title="Увеличить">+</button>
    <button class="btn small ghost" id="fit">Вписать</button><div class="divider" style="height:20px;margin:0 3px"></div>
+   <button class="btn small ghost" id="maskPreview" aria-pressed="false" title="Показать реальную прозрачность ключевого цвета без изменения экспорта">Маска: цвет</button>
    <button class="key-btn on" id="checker" title="Шахматный фон"><svg viewBox="0 0 16 16" fill="currentColor"><rect width="16" height="16" rx="1" fill="none" stroke="currentColor"/><rect x="1" y="1" width="4.6" height="4.6"/><rect x="5.6" y="5.6" width="4.6" height="4.6"/><rect x="10.2" y="1" width="4.6" height="4.6"/><rect x="1" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></svg></button>
   </div>
  </div>
@@ -858,7 +862,7 @@ header{gap:18px}
 </dialog>
 
 <dialog id="buildDialog" class="opt-dialog build-dialog">
- <div class="tile-heading"><div><span class="section-label">VGA STUDIO 3.8.2 / RIG RUNTIME</span><h2>Build Studio <span class="palette-badge">VGAP 1 · RIG / ESP32</span></h2></div><div class="tile-head-actions"><button id="buildAnalyze" class="btn small">↻ Анализ</button><button id="buildManifest" class="btn small">JSON</button><button id="buildBinary" class="btn small">.BIN</button><button id="buildZip" class="btn small">▣ Export ZIP</button><button id="buildArduino" class="btn small primary">Arduino IDE ZIP</button><button id="buildClose" class="btn small ghost">Закрыть ×</button></div></div>
+ <div class="tile-heading"><div><span class="section-label">VGA STUDIO 3.8.3 / RIG RUNTIME</span><h2>Build Studio <span class="palette-badge">VGAP 1 · RIG / ESP32</span></h2></div><div class="tile-head-actions"><button id="buildAnalyze" class="btn small">↻ Анализ</button><button id="buildManifest" class="btn small">JSON</button><button id="buildBinary" class="btn small">.BIN</button><button id="buildZip" class="btn small">▣ Export ZIP</button><button id="buildArduino" class="btn small primary">Arduino IDE ZIP</button><button id="buildClose" class="btn small ghost">Закрыть ×</button></div></div>
  <div class="build-banner"><div><b>Единый пакет игровых ресурсов</b><small>Графика, уровни, звук, анимации, 2.5D Rig, эффекты и правила.</small></div><span id="buildStatus" role="status">Готовность проекта: —</span></div>
  <div class="build-grid">
  <aside class="build-settings">
@@ -901,7 +905,7 @@ examples/HostWorld.cpp *</pre><small>* Если выбран встроенны�
 </dialog>
 
 <dialog id="logicDialog" class="opt-dialog fx-dialog logic-dialog">
- <div class="tile-heading"><div><span class="section-label">VGA STUDIO 3.4 / VISUAL GAME LOGIC</span><h2>Logic Studio <span class="palette-badge">EVENT → CONDITION → ACTION</span></h2></div><div class="tile-head-actions"><button id="logicExport" class="btn small">Logic JSON</button><button id="logicSave" class="btn primary small">Сохранить проект</button><button id="logicClose" class="btn small ghost">Закрыть ×</button></div></div>
+ <div class="tile-heading"><div><span class="section-label">VGA STUDIO 3.8.3 / VISUAL GAME LOGIC</span><h2>Logic Studio <span class="palette-badge">EVENT → CONDITION → ACTION</span></h2></div><div class="tile-head-actions"><button id="logicExport" class="btn small">Logic JSON</button><button id="logicSave" class="btn primary small">Сохранить проект</button><button id="logicClose" class="btn small ghost">Закрыть ×</button></div></div>
  <div class="logic-top"><label>Уровень<select id="logicMap"></select></label><label class="fx-inline"><input type="checkbox" id="logicEnable"> Enable Game Logic</label><span class="fx-count" id="logicMapCount">—</span><small id="logicObjects" class="fx-hint">Объекты карты</small></div>
  <div class="logic-layout">
   <aside class="logic-sidebar">
@@ -930,7 +934,7 @@ examples/HostWorld.cpp *</pre><small>* Если выбран встроенны�
 </dialog>
 
 <dialog id="sfxDialog" class="opt-dialog fx-dialog sfx-dialog">
- <div class="tile-heading"><div><span class="section-label">VGA STUDIO 3.3 / AUDIO WORKBENCH</span><h2>Audio &amp; SFX Studio <span class="palette-badge">MONO PCM · ESP32</span></h2></div><div class="tile-head-actions"><button id="sfxRouting" class="btn small">Routing JSON</button><button id="sfxSave" class="btn small primary">Сохранить проект</button><button id="sfxClose" class="btn small ghost">Закрыть ×</button></div></div>
+ <div class="tile-heading"><div><span class="section-label">VGA STUDIO 3.8.3 / AUDIO WORKBENCH</span><h2>Audio &amp; SFX Studio <span class="palette-badge">MONO PCM · ESP32</span></h2></div><div class="tile-head-actions"><button id="sfxRouting" class="btn small">Routing JSON</button><button id="sfxSave" class="btn small primary">Сохранить проект</button><button id="sfxClose" class="btn small ghost">Закрыть ×</button></div></div>
  <div class="fx-layout sfx-layout">
   <div class="fx-stage">
    <div class="fx-toolbar"><div class="fx-field"><label>Библиотека SFX<select id="sfxSelect"></select></label></div><span class="fx-count" id="sfxPool">0 / 64</span><button id="sfxClone" class="btn small">Дублировать</button><button id="sfxDelete" class="btn small ghost">Удалить</button></div>
@@ -963,7 +967,7 @@ examples/HostWorld.cpp *</pre><small>* Если выбран встроенны�
 </dialog>
 
 <dialog id="fxDialog" class="opt-dialog fx-dialog">
- <div class="tile-heading"><div><span class="section-label">VGA STUDIO 3.2 / EFFECTS WORKBENCH</span><h2>Particle &amp; FX Studio <span class="palette-badge">RGB565 · LIVE</span></h2></div><div class="tile-head-actions"><button id="fxExport" class="btn small">FX JSON</button><button id="fxSave" class="btn small primary">Сохранить проект</button><button id="fxClose" class="btn small ghost">Закрыть ×</button></div></div>
+ <div class="tile-heading"><div><span class="section-label">VGA STUDIO 3.8.3 / EFFECTS WORKBENCH</span><h2>Particle &amp; FX Studio <span class="palette-badge">RGB565 · LIVE</span></h2></div><div class="tile-head-actions"><button id="fxExport" class="btn small">FX JSON</button><button id="fxSave" class="btn small primary">Сохранить проект</button><button id="fxClose" class="btn small ghost">Закрыть ×</button></div></div>
  <div class="fx-layout">
   <div class="fx-stage">
    <div class="fx-toolbar"><div class="fx-field"><label>Генератор <select id="fxSelect"></select></label></div><span class="fx-count" id="fxResourceCount">0 / 64</span><button id="fxClone" class="btn small">Дублировать</button><button id="fxDelete" class="btn small ghost">Удалить</button></div>
@@ -995,7 +999,7 @@ examples/HostWorld.cpp *</pre><small>* Если выбран встроенны�
 </dialog>
 
 <dialog id="sceneDialog" class="opt-dialog scene-dialog">
- <div class="tile-heading"><div><span class="section-label">VGA STUDIO 3.4 / 320 × 240 GAME PREVIEW</span><h2>Game Preview <span class="palette-badge">LEVEL · RIG · FSM · COMBAT · FX · SFX · LOGIC</span></h2></div><div class="tile-head-actions"><button id="gameDemo" class="btn">◆ Демо Game</button><button id="logicDemo" class="btn small primary">◇ Демо Logic</button><button id="sfxDemo" class="btn small">♫ Демо Audio</button><button id="fxDemo" class="btn small">✦ Демо FX</button><button id="combatDemo" class="btn primary">◆ Демо Combat</button><button id="gameSave" class="btn">Сохранить проект</button><button id="scenePlay" class="btn primary">▶ Запуск</button><button id="sceneReset" class="btn">↺ Reset</button><button id="sceneClose" class="icon-btn">×</button></div></div>
+ <div class="tile-heading"><div><span class="section-label">VGA STUDIO 3.8.3 / 320 × 240 GAME PREVIEW</span><h2>Game Preview <span class="palette-badge">LEVEL · RIG · FSM · COMBAT · FX · SFX · LOGIC</span></h2></div><div class="tile-head-actions"><button id="gameDemo" class="btn">◆ Демо Game</button><button id="logicDemo" class="btn small primary">◇ Демо Logic</button><button id="sfxDemo" class="btn small">♫ Демо Audio</button><button id="fxDemo" class="btn small">✦ Демо FX</button><button id="combatDemo" class="btn primary">◆ Демо Combat</button><button id="gameSave" class="btn">Сохранить проект</button><button id="scenePlay" class="btn primary">▶ Запуск</button><button id="sceneReset" class="btn">↺ Reset</button><button id="sceneClose" class="icon-btn">×</button></div></div>
  <div class="scene-body">
  <div class="scene-main"><div class="scene-display"><canvas id="sceneCanvas" width="320" height="240" tabindex="0"></canvas></div><div class="scene-hud" id="sceneHUD">—</div><div class="scene-controls"><button id="sceneLeft" class="btn">←</button><button id="sceneUp" class="btn">↑</button><button id="sceneDown" class="btn">↓</button><button id="sceneRight" class="btn">→</button><button id="gameRun" class="btn" title="Удерживай для бега">Shift / Бег</button><button id="sceneJumpBtn" class="btn">Прыжок</button><button id="sceneAttackBtn" class="btn">Атака X</button><button id="combatShootBtn" class="btn" disabled>Снаряд C</button></div><div class="combat-hud" id="combatHUD" hidden><div class="combat-hp"><span>HP</span><div><i id="combatHPFill"></i></div><strong id="combatHPText">—</strong></div><span id="combatStats">—</span></div><div class="game-runtime-bar"><div><span>CHARACTER STATE</span><strong id="gameState">—</strong></div><div><span>VELOCITY / GROUND</span><strong id="gameMotion">—</strong></div><div><span>RUN / COINS / RESPAWN</span><strong id="gameCounters">—</strong></div></div><div class="fx-scene-row"><button id="fxSceneOpen" class="btn small">✦ FX Studio</button><span id="fxSceneInfo">FX отключены</span></div><div class="sfx-scene-row"><button id="sfxSceneOpen" class="btn small">♫ SFX Studio</button><span id="sfxSceneInfo">SFX отключены</span><label><input type="checkbox" id="sfxMute"> Mute</label></div><div class="logic-scene-row"><button id="logicSceneOpen" class="btn small">◇ Logic Studio</button><button id="logicInteract" class="btn small" disabled>E · Interact</button><span id="logicSceneInfo">Logic отключена</span></div><div id="logicSceneLive" hidden></div><div class="scene-event">Событие · <strong id="sceneEvent">—</strong></div><div id="gameEventLog" class="game-event-log"></div><div class="game-bind-live" id="gameLiveBindings"></div></div>
  <aside class="scene-inspector"><div><span class="section-label">УРОВЕНЬ</span><label>Карта<select id="sceneMap"></select></label><label>Режим<select id="sceneMode"><option value="platform" selected>Platformer</option><option value="topdown">Top-down</option></select></label><div class="split-fields"><label>Скорость px/s<input id="sceneSpeed" type="number" min="10" max="400" value="80"></label><label>Gravity px/s²<input id="sceneGravity" type="number" min="50" max="2000" value="500"></label></div><label><input type="checkbox" id="sceneCamera" checked> Камера за игроком</label><div class="split-fields"><label>Бег ×<input id="gameRunFactor" type="number" min="1" max="4" value="2" step=".1"></label><label>Прыжок (тайлы)<input id="gameJumpHeight" type="number" min=".25" max="12" value="2.1" step=".25"></label></div><div class="split-fields"><label>Тело W (px)<input id="gameBodyW" type="number" min="0" max="512" value="0"></label><label>Тело H (px)<input id="gameBodyH" type="number" min="0" max="512" value="0"></label></div><small>0 = размер от тайла. Физическое тело независимо от картинки.</small><label>Игрок перед слоем<select id="gameForeground"></select></label></div>
@@ -1119,7 +1123,7 @@ function quantizePixels(input,w,h,settings){
   const mask=maskRGB(settings.mask), maskWord=packedColor(...mask,fmt);
   const maskQ=mask.map((v,c)=>v>>(8-bits[c]));
   let rowErr=floyd?new Float32Array((w+2)*3):null,nextErr=floyd?new Float32Array((w+2)*3):null;
-  let masked=0,collisions=0;
+  let masked=0,collisions=0;const collisionMap=settings.collectCollisions?new Uint8Array(w*h):null;
   for(let y=0;y<h;y++){
     for(let x=0;x<w;x++){
       const p=y*w+x,i=p*4,ei=(x+1)*3,a=input[i+3], transparent=settings.useMask&&(a===0||a<=threshold),q=[0,0,0];
@@ -1142,11 +1146,11 @@ function quantizePixels(input,w,h,settings){
       const word=fmt===332?(q[0]<<5)|(q[1]<<2)|q[2]:(q[0]<<11)|(q[1]<<5)|q[2];
       raw[p*bytes]=word&255;if(bytes===2)raw[p*bytes+1]=word>>8;
       for(let c=0;c<3;c++)out[i+c]=expand(q[c],bits[c]);out[i+3]=255;
-      if(settings.useMask&&!transparent&&word===maskWord)collisions++;
+      if(settings.useMask&&!transparent&&word===maskWord){collisions++;if(collisionMap)collisionMap[p]=1;}
     }
     if(floyd){const tmp=rowErr;rowErr=nextErr;nextErr=tmp;nextErr.fill(0);}
   }
-  return {rgba:out,raw,masked,collisions};
+  return {rgba:out,raw,masked,collisions,collisionMap};
 }
 function makeFit(w,h,max=MAX_SIDE){
   const s=Math.min(1,max/w,max/h);return [Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s))];
@@ -2067,7 +2071,7 @@ function studioFrameQuantized(f,settings){
   const base=studioBaseFrame(f),q=quantizePixels(f.studio.pixels,base.w,base.h,settings);
   if(!f.trim)return q;
   const raw=extractRaw(q.raw,base.w,base.h,f.trim,pixelBytes(settings.format));
-  return {...q,raw,rgba:studioRectPixels(q.rgba,base.w,f.trim)};
+  return {...q,raw,rgba:studioRectPixels(q.rgba,base.w,f.trim),collisionMap:q.collisionMap?extractRaw(q.collisionMap,base.w,base.h,f.trim,1):null};
 }
 function stepFields(v){
   if(v===undefined||v===null)return {};
@@ -3078,7 +3082,7 @@ function buildPack(v,res,cfg){
 
  section('STRS',buildJoin(strParts));
 
- const metadata={schema:'VGA-Studio-AssetPack',version:1,appVersion:'3.8.2',format:v.fmt,pixelBytes:opt.unit,mask:v.mask,audioBits:cfg.audioBits,encoding:{endian:'little',spriteIndex:'zero-based',tileIndex:'0 empty, spriteIndex + 1',audio:cfg.audioBits===8?'unsigned PCM8 mono':'signed PCM16LE mono'},frames:frameRows,hitboxes:boxes,animations:animationRows.map(r=>({...r,steps:steps.slice(r.first,r.first+r.count)})),maps:mapRows,palettes:palettes.map(({id,name})=>({id,name})),paletteStudio:{...res.palettes,banks:res.palettes.banks.map(({id,name})=>({id,name}))},rigs:res.rigs,fx:res.fx,sounds:audioRows,soundRules:res.soundRules,buildSettings:cfg,nativeRuntime:{version:3,rigScratch,rigPoses:rigPoses.length,rigTriangles:rigTris.length,logicGlobalCount:globals.length,fxEmitterCapacity:cfg.fxEmitters,fxParticleCapacity:Math.max(0,...fxMaps.filter(q=>q.enabled).map(q=>q.budget))}};
+ const metadata={schema:'VGA-Studio-AssetPack',version:1,appVersion:'3.8.3',format:v.fmt,pixelBytes:opt.unit,mask:v.mask,audioBits:cfg.audioBits,encoding:{endian:'little',spriteIndex:'zero-based',tileIndex:'0 empty, spriteIndex + 1',audio:cfg.audioBits===8?'unsigned PCM8 mono':'signed PCM16LE mono'},frames:frameRows,hitboxes:boxes,animations:animationRows.map(r=>({...r,steps:steps.slice(r.first,r.first+r.count)})),maps:mapRows,palettes:palettes.map(({id,name})=>({id,name})),paletteStudio:{...res.palettes,banks:res.palettes.banks.map(({id,name})=>({id,name}))},rigs:res.rigs,fx:res.fx,sounds:audioRows,soundRules:res.soundRules,buildSettings:cfg,nativeRuntime:{version:3,rigScratch,rigPoses:rigPoses.length,rigTriangles:rigTris.length,logicGlobalCount:globals.length,fxEmitterCapacity:cfg.fxEmitters,fxParticleCapacity:Math.max(0,...fxMaps.filter(q=>q.enabled).map(q=>q.budget))}};
  section('META',enc.encode(JSON.stringify(metadata)));
  let offset=32+sections.length*24;for(const s of sections){offset=Math.ceil(offset/4)*4;s.offset=offset;s.size=s.data.length;s.crc=crc32(s.data);offset+=s.size;}
  if(offset>128*1024*1024)throw Error('Пакет превышает 128 МиБ.');
@@ -3126,7 +3130,7 @@ function pickFiles(mode){if(busy)return;openMode=mode;$('fileInput').value='';$(
 function isImage(f){return f.type.startsWith('image/')||/\.(png|jpe?g|gif|bmp|webp|avif|tiff?|ico)$/i.test(f.name);}
 async function importFiles(files,append){
   if(busy)return;
-  if(!append&&(animationGroups.length||tileMaps.length||rigModels.length||fxModels.length||sfxSounds.length)&&typeof window.confirm==='function'&&!window.confirm('Открытие нового проекта заменит текущие изображения, анимации, карты уровней и скелеты. Продолжить?'))return;
+  if(!append&&workspaceHasWork()&&typeof window.confirm==='function'&&!window.confirm('Открытие нового проекта заменит текущие изображения, анимации, карты уровней и скелеты. Продолжить?'))return;
   const list=[...files].filter(isImage);
   if(!list.length){toast('Не найдено подходящих изображений');return;}
   if(list.length+(append?items.length:0)>MAX_FRAMES){showDialog('Слишком много файлов','За один проект можно импортировать не больше 256 изображений.');return;}
@@ -3206,28 +3210,30 @@ function prepareSource(item,settings){
   if(t.mapMode&&item.t.mapSettings.removeBG&&settings.useMask){const fg=backgroundRemovalMask(source.data,t.w,t.h,item.t.mapSettings,settings.threshold);for(let i=0;i<fg.length;i++)if(!fg[i])source.data[i*4+3]=0;}
   return {canvas:c,sourceRGBA,rgba:source.data,w:t.w,h:t.h};
 }
-function renderItem(item,settings,composeStudio=false){
+function renderItem(item,settings,composeStudio=false,showMask=true){
+  if(composeStudio)settings={...settings,collectCollisions:true};
   const src=prepareSource(item,settings),q=quantizePixels(src.rgba,src.w,src.h,settings);
-  const ctx=src.canvas.getContext('2d');ctx.putImageData(new ImageData(q.rgba,src.w,src.h),0,0);
+  const ctx=src.canvas.getContext('2d');ctx.putImageData(new ImageData(showMask?q.rgba:directFrameRGBA(q.raw,settings.format,settings,true),src.w,src.h),0,0);
+  let collisions=q.collisions;
   if(composeStudio&&item.studioFrames){
     const frames=plan.frames.filter(f=>items[f.source]===item&&f.studio?.pixels);
     const selectedRef=plan.frames.find(f=>f.global===activeFrame)?.refKey;
     for(const f of frames.filter(f=>f.refKey!==selectedRef).concat(frames.filter(f=>f.refKey===selectedRef))){
-      const edited=studioFrameQuantized(f,settings);ctx.putImageData(new ImageData(edited.rgba,f.w,f.h),f.x,f.y);
+      const edited=studioFrameQuantized(f,settings);if(q.collisionMap&&edited.collisionMap)for(let y=0;y<f.h;y++)q.collisionMap.set(edited.collisionMap.subarray(y*f.w,(y+1)*f.w),(f.y+y)*src.w+f.x);ctx.putImageData(new ImageData(showMask?edited.rgba:directFrameRGBA(edited.raw,settings.format,settings,true),f.w,f.h),f.x,f.y);
     }
   }
-  return {...src,raw:q.raw,masked:q.masked,collisions:q.collisions};
+  if(q.collisionMap)collisions=q.collisionMap.reduce((sum,v)=>sum+v,0);return {...src,raw:q.raw,masked:q.masked,collisions};
 }
 function updatePreview(){
   const a=getItem();
   if(!a){for(const id of ['original','converted']){const c=$(id);c.width=320;c.height=240;const ctx=c.getContext('2d');ctx.clearRect(0,0,320,240);}previewCache=null;$('origDim').textContent='—';$('convDim').textContent='—';return;}
   const original=$('original'),converted=$('converted'),n=normalizeTransform(a),settings=getSettings();
   const result=format===INDEXED?getIndexedProject():null;if(format===INDEXED&&!result)paletteCache=null;
-  const key=JSON.stringify([selected,n.x,n.y,n.cw,n.ch,n.w,n.h,n.mapMode,a.t.mapSettings,a.studioPixelRevision||0,a.studioPixelRevision?activeFrame:null,settings,format===INDEXED?[result?.key,paletteRevision,[...paletteEdits],paletteFrame()?.global]:null]);
+  const key=JSON.stringify([selected,n.x,n.y,n.cw,n.ch,n.w,n.h,n.mapMode,a.t.mapSettings,a.studioPixelRevision||0,a.studioPixelRevision?activeFrame:null,settings,format===INDEXED?[result?.key,paletteRevision,[...paletteEdits],paletteFrame()?.global]:null,maskPreview]);
   if(!previewCache||previewCache.key!==key){
     const [ow,oh]=makeFit(a.sw,a.sh,4096);
     original.width=ow;original.height=oh;original.getContext('2d').drawImage(a.img,0,0,ow,oh);
-    const out=format===INDEXED?renderIndexedItem(a,settings,result):renderItem(a,settings,true);
+    const out=format===INDEXED?renderIndexedItem(a,settings,result,maskPreview):renderItem(a,settings,true,maskPreview);
     converted.width=out.w;converted.height=out.h;
     converted.getContext('2d').drawImage(out.canvas,0,0);
     previewCache={...out,key};
@@ -3260,7 +3266,7 @@ function renderMetrics(){
   else if(paletteIssue()){status=paletteIssue();warn=true;}
   else if(p.empty){status='Один или несколько файлов не содержат кадров для экспорта';warn=true;}
   else if(p.incomplete){status='Неполные края листа будут пропущены';warn=true;}
-  else if(previewCache&&previewCache.masked&&previewCache.collisions){status='Внимание: '+num(previewCache.collisions)+' непрозрачных пикселей совпадают с Mask color';warn=true;}
+  else if(previewCache&&previewCache.collisions){status='Внимание: '+num(previewCache.collisions)+' непрозрачных пикселей совпадают с Mask color';warn=true;}
   if(!warn&&items.length){
     const active=new Set(p.frames.filter(f=>f.studio).map(f=>f.refKey));
     let inactive=0;for(const item of items)for(const key of Object.keys(item.studioFrames||{}))if(!active.has(key))inactive++;
@@ -3524,16 +3530,16 @@ function getIndexedProject(p=plan,settings=getSettings()){
 function indexedFrameCanvas(f,p,c=canvasOf(f.w,f.h),showMask=true){
   c.width=f.w;c.height=f.h;c.getContext('2d').putImageData(new ImageData(indexedRGBA(f.raw,p, getSettings().useMask?getSettings().maskIndex:-1,showMask),f.w,f.h),0,0);return c;
 }
-function renderIndexedItem(a,settings,result){
+function renderIndexedItem(a,settings,result,showMask=true){
   const src=prepareSource(a,settings),ctx=src.canvas.getContext('2d');
   const direct=quantizePixels(src.rgba,src.w,src.h,{...settings,format:565,dither:'none'});
-  ctx.putImageData(new ImageData(direct.rgba,src.w,src.h),0,0);
+  ctx.putImageData(new ImageData(showMask?direct.rgba:directFrameRGBA(direct.raw,565,settings,true),src.w,src.h),0,0);
   if(result&&!result.errors.length){
     const pal=editedPalette(result.base,paletteEdits);
     // Display the selected frame last so its overlapping rectangle is accurate.
     const fsel=paletteFrame(),frames=result.frames.filter(f=>f.source===selected);
     for(const f of frames.filter(f=>f.global!==fsel?.global).concat(frames.filter(f=>f.global===fsel?.global))){
-      ctx.putImageData(new ImageData(indexedRGBA(f.raw,pal,result.maskIndex),f.w,f.h),f.x,f.y);
+      ctx.putImageData(new ImageData(indexedRGBA(f.raw,pal,result.maskIndex,showMask),f.w,f.h),f.x,f.y);
     }
   }
   return {...src,raw:null,masked:0,collisions:0};
@@ -4130,15 +4136,15 @@ function captureProjectUI(){
       fps:animFPS,loop:$('animLoop').value||'loop',freeFPS,freeLoop,freeCursor,
       align:$('animAlign').value||'bottom',transparent:$('animTransparent').checked,paletteSelected:animPalSelected,onion:$('animOnion').checked}};
 }
-async function makeProjectDocument(){
+async function makeProjectDocument({quiet=false}={}){
   const p=projectPlan(items,format),s=getSettings(),ui=captureProjectUI();
-  const doc={schema:PROJECT_SCHEMA,version:PROJECT_VERSION,appVersion:'3.8.2',savedAt:new Date().toISOString(),format,
+  const doc={schema:PROJECT_SCHEMA,version:PROJECT_VERSION,appVersion:'3.8.3',savedAt:new Date().toISOString(),format,
     settings:{dither:s.dither,useMask:s.useMask,mask:s.mask,maskIndex:s.maskIndex,threshold:s.threshold,showGrid:$('showGrid').checked,checker,arrayName:$('arrayName').value,exportFormat:$('exportFormat').value},
     sources:[],paletteEdits:[...paletteEdits],animations:JSON.parse(JSON.stringify(animationGroups)),ui,
     serial:{source:sourceSerial,region:regionSerial,group:groupSerial},indexedSnapshot:null,tilemaps:tileSerializeMaps(tileMaps,tileActiveId,tileSerial),paletteStudio:psDocument(),spriteNames:[...optNames].filter(([k])=>p.frames.some(f=>f.refKey===k)),rigs:rigCopy(rigModels),fx:rigCopy(fxModels),audio:{sounds:rigCopy(sfxSounds),rules:rigCopy(sfxRules)},build:buildSettings};
   let encodedTotal=0;
   for(let i=0;i<items.length;i++){
-    const a=items[i];setStatus('Сохранение проекта · изображение '+(i+1)+' / '+items.length);await yieldUI();
+    const a=items[i];if(!quiet)setStatus('Сохранение проекта · изображение '+(i+1)+' / '+items.length);await yieldUI();
     const image=await sourceProjectData(a);encodedTotal+=image.data.length;
     if(encodedTotal>MAX_PROJECT_BYTES)throw Error('Изображения превышают лимит файла проекта (256 МиБ).');
     doc.sources.push({uid:a.uid,name:a.name,sw:a.sw,sh:a.sh,...image,transform:JSON.parse(JSON.stringify(a.t)),studioFrames:studioSerialize(a)});
@@ -4164,7 +4170,7 @@ async function saveProject(){
   try{
     const doc=await makeProjectDocument(),file=new Blob([JSON.stringify(doc)],{type:'application/json'});
     if(file.size>MAX_PROJECT_BYTES)throw Error('Размер проекта превышает 256 МиБ.');
-    const filename=safeName(symbolName($('arrayName').value).replace(/^_/,''))+'_Project.vgaproject';
+    const filename=safeName(symbolName($('arrayName').value).replace(/^_/,''))+'_Project.vgaproject';manualStamp=projectStamp();
     download(file,filename);$('projectStatus').textContent='Сохранено · '+(file.size/1024/1024).toFixed(2)+' МиБ';toast('Проект сохранён · '+doc.sources.length+' изобр. · '+doc.animations.length+' групп');return true;
   }catch(e){showDialog('Ошибка сохранения проекта',e.message);return false;}
   finally{setBusy(false);renderMetrics();if(wasPlaying&&animOpen&&animValid())animPlay();}
@@ -4224,8 +4230,8 @@ async function loadProjectFile(file,confirmReplace=true){
     if(file.size>MAX_PROJECT_BYTES)throw Error('Файл проекта превышает 256 МиБ.');
     let data;try{data=JSON.parse(await file.text());}catch{throw Error('Файл проекта повреждён или не является JSON.');}
     const prepared=await prepareProjectLoad(data);
-    if(confirmReplace&&(tileMaps.length||rigModels.length||fxModels.length||sfxSounds.length||items.length&&!(items.length===1&&items[0].demo))&&typeof window.confirm==='function'&&!window.confirm('Загрузить сохранённый проект? Текущие изображения и настройки будут заменены.'))return false;
-    commitProjectLoad(prepared);committed=true;toast('Проект восстановлен · '+items.length+' изобр. · '+animationGroups.length+' групп');return true;
+    if(confirmReplace&&workspaceHasWork()&&typeof window.confirm==='function'&&!window.confirm('Загрузить сохранённый проект? Текущие изображения и настройки будут заменены.'))return false;
+    commitProjectLoad(prepared);if(confirmReplace)manualStamp=projectStamp();committed=true;toast('Проект восстановлен · '+items.length+' изобр. · '+animationGroups.length+' групп');return true;
   }catch(e){showDialog('Ошибка открытия проекта',e.message);return false;}
   finally{setBusy(false);renderMetrics();if(!committed&&wasPlaying&&animOpen&&animValid())animPlay();}
 }
@@ -6357,7 +6363,7 @@ $('buildOpen').onclick=buildOpen;$('buildClose').onclick=buildClose;$('buildDial
 for(const k of Object.keys(buildSettings))$('build_'+k).onchange=()=>{if(!buildBusy)try{buildSettings=buildReadInputs();$('build_mapPS').disabled=buildSettings.streaming;$('build_spritePS').disabled=buildSettings.streaming;buildResult=null;for(const id of ['buildZip','buildBinary','buildManifest','buildArduino'])$(id).disabled=true;buildStatus('Настройки изменены — нажми Анализ');}catch(e){buildStatus(e.message,true);for(const id of ['buildZip','buildBinary','buildManifest','buildArduino'])$(id).disabled=true;}};
 
 // UI wiring
-$('open').onclick=$('menuFile').onclick=()=>pickFiles('replace');
+$('open').onclick=()=>pickFiles('replace');
 $('folder').onclick=()=>{if(!busy){$('folderInput').value='';$('folderInput').click();}};
 $('fileInput').onchange=e=>importFiles(e.target.files,openMode==='append');
 $('folderInput').onchange=e=>importFiles([...e.target.files].sort((a,b)=>(a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name,undefined,{numeric:true})),false);
@@ -6369,7 +6375,7 @@ $('mapTab').onclick=()=>setMode('map');$('compareTab').onclick=()=>setSheet(fals
 $('width').onchange=()=>resizeBy('width');$('height').onchange=()=>resizeBy('height');
 $('lock').onclick=()=>{const a=getItem();if(a){a.t.lock=!a.t.lock;syncControls();}};
 $('nativeSize').onclick=()=>{const a=getItem();if(!a)return;const n=normalizeTransform(a);[a.t.w,a.t.h]=makeFit(n.cw,n.ch);if(n.w!==a.t.w||n.h!==a.t.h)a.t.gridPal={};a.t.regions=resizeRegions(a.t.regions,n.w,n.h,a.t.w,a.t.h);previewCache=null;syncControls();render();};
-$('cropBtn').onclick=$('menuImage').onclick=()=>{const a=getItem();if(a){a.t.crop=!a.t.crop;clearMapForCrop(a);a.t.gridPal={};syncControls();previewCache=null;render();}};
+$('cropBtn').onclick=()=>{const a=getItem();if(a){a.t.crop=!a.t.crop;clearMapForCrop(a);a.t.gridPal={};syncControls();previewCache=null;render();}};
 ['cx','cy','cw','ch'].forEach(id=>$(id).onchange=updateCrop);
 $('tileW').onchange=()=>{const a=getItem();if(a){a.t.tw=clamp(int($('tileW').value,32),1,MAX_SIDE);a.t.gridPal={};syncControls();render();}};
 $('tileH').onchange=()=>{const a=getItem();if(a){a.t.th=clamp(int($('tileH').value,32),1,MAX_SIDE);a.t.gridPal={};syncControls();render();}};
@@ -6394,7 +6400,7 @@ $('showGrid').onchange=applyScale;$('mask').oninput=()=>{$('maskText').value=$('
 $('maskText').onchange=()=>{if(/^#[0-9a-f]{6}$/i.test($('maskText').value)){$('mask').value=$('maskText').value;previewCache=null;render();}else{$('maskText').value=$('mask').value.toUpperCase();toast('Введите цвет #RRGGBB');}};
 $('arrayName').onchange=()=>{$('arrayName').value=symbolName($('arrayName').value);};
 function changeZoom(delta){zoom=clamp(parseInt($('zoomValue').textContent,10)/100+delta,.125,8);autoFit=false;applyScale();}
-$('zoomOut').onclick=()=>changeZoom(-.25);$('zoomIn').onclick=()=>changeZoom(.25);$('fit').onclick=$('menuView').onclick=()=>{autoFit=true;applyScale();};
+$('zoomOut').onclick=()=>changeZoom(-.25);$('zoomIn').onclick=()=>changeZoom(.25);$('fit').onclick=()=>{autoFit=true;applyScale();};
 $('checker').onclick=()=>{checker=!checker;$('checker').classList.toggle('on',checker);document.querySelectorAll('.preview-stage').forEach(el=>el.classList.toggle('no-checker',!checker));};
 $('reset').onclick=()=>{if(busy)return;const a=getItem();if(a)a.t=defaultTransform(a.sw,a.sh);paletteEdits.clear();paletteCache=null;$('palMaskIndex').value=0;$('dither').value='none';$('mask').value='#00ff00';$('maskText').value='#00FF00';$('maskThreshold').value=10;$('transparent').checked=true;$('showGrid').checked=false;activeFrame=-1;resetMapInteraction();stripMode='files';autoFit=true;syncControls();setFormat(565);};
 $('export').onclick=exportProject;$('closeDialog').onclick=()=>$('exportDialog').close();
@@ -6404,9 +6410,112 @@ document.addEventListener('drop',e=>{
   if(!e.dataTransfer.files.length)return;e.preventDefault();if($('studioDialog').open||$('tileDialog').open||$('psDialog').open){toast('Закрой рабочую область перед импортом.');return;}
   const files=[...e.dataTransfer.files],projects=files.filter(f=>/\.vgaproject$/i.test(f.name));
   if(projects.length){if(files.length===1)loadProjectFile(projects[0]);else toast('Перетащи один файл проекта.');return;}
-  importFiles(files,!(items.length===1&&items[0].demo));
+  importFiles(files,workspaceHasWork());
 });
-(async()=>{setBusy(true);try{const a=await loadImageURL(SAMPLE,'Intro.png');a.demo=true;items=[a];selected=0;$('arrayName').value='_Intro';syncControls();render();}catch(e){setStatus('Не удалось открыть демонстрационное изображение',true);}finally{setBusy(false);}})();
+// Workspace reliability: local recovery, explicit project lifecycle, and isolated demos.
+const demoActions={game:gameDemo,combat:combatDemo,fx:fxDemo,audio:sfxDemo,logic:logicDemo};
+const demoMode=Object.hasOwn(demoActions,new URLSearchParams(location.search).get('demo'))?new URLSearchParams(location.search).get('demo'):null;
+const RECOVERY_DB='VGAStudioRecovery',RECOVERY_STORE='workspace',RECOVERY_KEY='last-project';
+let recoveryDB=null,recoveryHead=null,recoveryStamp=null,manualStamp=null,initialStamp=null,recoveryReady=false,recoveryWriting=false,recoveryConflict=false,recoveryError=false,recoveryRetryAt=0,lastInteraction=0,lastAutosaveCheck=0;
+const recoveryWriter=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+let maskPreview=true;
+function projectStamp(){
+  // Exclude playback cursors, selection and transient preview state. Include every saved asset/edit.
+  return JSON.stringify([getSettings(),$('arrayName').value,$('exportFormat').value,$('showGrid').checked,checker,autoFit,zoom,freeFPS,freeLoop,$('animAlign').value,$('animTransparent').checked,$('animOnion').checked,
+    items.map(a=>[a.uid,a.name,a.t,a.studioPixelRevision||0,Object.entries(a.studioFrames||{}).map(([k,r])=>[k,r.w,r.h,r.pivot,r.boxes,r.trim,!!r.pixels])]),
+    [...paletteEdits],animationGroups,tileSerializeMaps(tileMaps,null,tileSerial),psDocument(),[...optNames],rigModels,fxModels,sfxSounds,sfxRules,buildSettings]);
+}
+function workspaceHasWork(){return initialStamp===null?!!items.length:projectStamp()!==initialStamp;}
+function workspaceIdle(){return !busy&&!sceneBusy&&!rigBusy&&!fxDemoBusy&&!sfxBusy&&!sfxDemoBusy&&!logicBusy&&!logicDemoBusy&&!buildBusy&&!mapDrag&&!tileDrag&&!rigDrag&&!studioDrag&&!fxEditing;}
+function recoveryStatus(message,warn=false){$('recoveryStatus').textContent=message;$('recoveryStatus').classList.toggle('warn',warn);}
+function openRecoveryDB(){return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(Error('IndexedDB недоступна'));return;}
+  const req=window.indexedDB.open(RECOVERY_DB,1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(RECOVERY_STORE))req.result.createObjectStore(RECOVERY_STORE);};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('Не удалось открыть хранилище'));req.onblocked=()=>reject(Error('Хранилище занято другой вкладкой'));
+});}
+function readRecovery(){return new Promise((resolve,reject)=>{const tx=recoveryDB.transaction(RECOVERY_STORE,'readonly'),req=tx.objectStore(RECOVERY_STORE).get(RECOVERY_KEY);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error);});}
+function writeRecovery(record,expected){return new Promise((resolve,reject)=>{
+  const tx=recoveryDB.transaction(RECOVERY_STORE,'readwrite'),os=tx.objectStore(RECOVERY_STORE),req=os.get(RECOVERY_KEY);let conflict=false;
+  req.onsuccess=()=>{if((req.result?.id??null)!==expected){conflict=true;tx.abort();return;}os.put(record,RECOVERY_KEY);};
+  tx.oncomplete=()=>resolve();tx.onabort=()=>reject(conflict?Object.assign(Error('Копия обновлена другой вкладкой'),{conflict:true}):tx.error||Error('Не удалось записать копию'));tx.onerror=()=>{};
+});}
+async function recoveryCheckpoint(force=false){
+  if(!recoveryReady||!recoveryDB||demoMode||recoveryWriting||recoveryConflict||!workspaceIdle()||(!force&&(Date.now()-lastInteraction<2500||Date.now()<recoveryRetryAt)))return false;
+  const stamp=projectStamp();if(stamp===recoveryStamp)return true;
+  recoveryWriting=true;recoveryStatus('Автосохранение…');
+  try{
+    const doc=await makeProjectDocument({quiet:true});
+    // Async image decoding/encoding may overlap with user actions: discard a mixed snapshot.
+    if(!workspaceIdle()||stamp!==projectStamp()){lastAutosaveCheck=0;recoveryStatus('Изменения ожидают сохранения');return false;}
+    const payload=new Blob([JSON.stringify(doc)],{type:'application/json'});if(payload.size>MAX_PROJECT_BYTES)throw Error('Проект превышает 256 МиБ');
+    const record={id:recoveryWriter+'-'+Date.now(),savedAt:doc.savedAt,payload};
+    await writeRecovery(record,recoveryHead);recoveryHead=record.id;recoveryStamp=stamp;recoveryError=false;
+    recoveryStatus('Автокопия · '+new Date(doc.savedAt).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));return true;
+  }catch(e){recoveryError=true;recoveryConflict=!!e.conflict;recoveryRetryAt=Date.now()+30000;recoveryStatus(recoveryConflict?'Автокопия в другой вкладке · сохрани файл':'Автокопия недоступна · сохрани файл',true);return false;}
+  finally{recoveryWriting=false;}
+}
+async function restoreRecovery(){
+  if(!recoveryDB||busy||recoveryWriting)return;
+  try{
+    const rec=await readRecovery();if(!rec?.payload){toast('Автокопия пока отсутствует');return;}
+    if(workspaceHasWork()&&!window.confirm('Восстановить автокопию? Текущий проект будет заменён.'))return;
+    if(await loadProjectFile(rec.payload,false)){recoveryHead=rec.id;recoveryStamp=projectStamp();manualStamp=null;recoveryConflict=false;recoveryError=false;recoveryStatus('Автокопия восстановлена');}
+  }catch(e){recoveryStatus('Не удалось восстановить автокопию',true);showDialog('Автокопия',e.message);}
+}
+async function startRecovery(){
+  initialStamp=projectStamp();recoveryStamp=initialStamp;manualStamp=initialStamp;
+  if(demoMode){setBusy(false);recoveryStatus('Демо · отдельная вкладка');return;}
+  try{
+    recoveryDB=await openRecoveryDB();const rec=await readRecovery();recoveryHead=rec?.id??null;setBusy(false);
+    if(rec?.payload){
+      if(await loadProjectFile(rec.payload,false)){recoveryStamp=projectStamp();manualStamp=null;recoveryStatus('Автокопия восстановлена');}
+      else{recoveryConflict=true;recoveryStatus('Автокопия не открылась · сохранена без изменений',true);}
+    }else recoveryStatus('Автосохранение включено');
+    recoveryReady=true;
+    setInterval(()=>{if(workspaceIdle()&&(lastInteraction>lastAutosaveCheck||Date.now()-lastAutosaveCheck>=30000)){if(Date.now()-lastInteraction>=2500){lastAutosaveCheck=Date.now();recoveryCheckpoint().catch(()=>{});}}},3500);
+  }catch(e){setBusy(false);recoveryError=true;recoveryStatus('Автокопия недоступна · сохраняй .vgaproject',true);}
+}
+function resetWorkspace(){
+  sceneStop();animPause();items=[];selected=0;activeFrame=-1;stripMode='files';autoFit=true;zoom=1;checker=true;format=565;
+  sourceSerial=regionSerial=groupSerial=0;previewCache=null;paletteCache=null;paletteEdits.clear();paletteSelected=0;resetMapInteraction();resetAnimationGroups();animOpen=false;animFrames=[];animProject='';animKey='';animClearCaches();tileReset();psReset();optNames.clear();rigResetProject();fxResetProject();sfxResetProject();logicSceneClear();buildSettings=buildDefaults();buildResult=null;
+  $('dither').value='none';$('transparent').checked=true;$('mask').value='#00ff00';$('maskText').value='#00FF00';$('maskThreshold').value=10;$('palMaskIndex').value=0;$('showGrid').checked=false;$('arrayName').value='_Project';$('exportFormat').value='header';
+  document.querySelectorAll('[data-format]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.format)===format));$('checker').classList.add('on');document.querySelectorAll('.preview-stage').forEach(el=>el.classList.remove('no-checker'));
+  $('projectStatus').textContent='Новый проект';syncControls();render();
+}
+function newWorkspace(){if(busy||!workspaceIdle())return;if(workspaceHasWork()&&!window.confirm('Создать пустой проект? Сохрани текущий проект в .vgaproject, если хочешь вернуться к нему.'))return;resetWorkspace();toast('Новый проект');}
+function setMaskPreview(showMask){maskPreview=showMask;$('maskPreview').textContent=showMask?'Маска: цвет':'Маска: прозрачность';$('maskPreview').setAttribute('aria-pressed',String(!showMask));previewCache=null;render();}
+function openDemoTab(name){
+  // Deliberately do not copy the current project or its browser recovery snapshot.
+  const url=new URL(location.href);url.searchParams.set('demo',name);url.hash='';window.open(url.href,'_blank','noopener');
+}
+const menuIds=['menuFile','menuImage','menuView'];
+function closeWorkspaceMenus(){for(const id of menuIds){$(id+'List').hidden=true;$(id).setAttribute('aria-expanded','false');}}
+for(const id of menuIds){$(id).onclick=()=>{const panel=$(id+'List'),open=panel.hidden;closeWorkspaceMenus();if(open){panel.hidden=false;$(id).setAttribute('aria-expanded','true');}};}
+const menuActions={newWorkspace,openProject:pickProjectFile,saveProject:()=>saveProject(),recover:()=>restoreRecovery(),importImages:()=>pickFiles(workspaceHasWork()?'append':'replace'),replaceImages:()=>pickFiles('replace'),crop:()=>$('cropBtn').click(),native:()=>$('nativeSize').click(),slice:()=>$('slice').click(),map:()=>$('mapTab').click(),fit:()=>$('fit').click(),zoomIn:()=>$('zoomIn').click(),zoomOut:()=>$('zoomOut').click(),checker:()=>$('checker').click(),maskPreview:()=>setMaskPreview(!maskPreview)};
+for(const btn of document.querySelectorAll('[data-workspace-action]'))btn.onclick=()=>{closeWorkspaceMenus();if(!busy)menuActions[btn.dataset.workspaceAction]?.();};
+document.addEventListener('click',e=>{if(!e.target.closest?.('.menu'))closeWorkspaceMenus();});
+document.addEventListener('keydown',e=>{const id=menuIds.find(x=>!$(x+'List').hidden);if(!id)return;if(e.key==='Escape'){closeWorkspaceMenus();$(id).focus();e.preventDefault();}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const buttons=[...$(id+'List').querySelectorAll('button')],i=buttons.indexOf(document.activeElement),next=i<0?(e.key==='ArrowDown'?0:buttons.length-1):(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;buttons[next]?.focus();e.preventDefault();}});
+$('maskPreview').onclick=()=>setMaskPreview(!maskPreview);
+$('open').onclick=()=>pickFiles(workspaceHasWork()?'append':'replace');
+$('folderInput').onchange=e=>importFiles([...e.target.files].sort((a,b)=>(a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name,undefined,{numeric:true})),workspaceHasWork());
+for(const [id,name] of Object.entries({gameDemo:'game',combatDemo:'combat',fxDemo:'fx',sfxDemo:'audio',logicDemo:'logic'})){$(id).title='Открыть демо отдельно, не меняя текущий проект';$(id).onclick=()=>openDemoTab(name);}
+for(const name of ['pointerdown','input','change','keydown'])document.addEventListener(name,()=>{lastInteraction=Date.now();},true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')recoveryCheckpoint(true).catch(()=>{});});
+window.addEventListener('beforeunload',e=>{
+  if(initialStamp===null||(!recoveryReady&&!recoveryError&&!demoMode))return;
+  const stamp=projectStamp();if(studioDirty()||(stamp!==manualStamp&&stamp!==recoveryStamp&&stamp!==initialStamp)){e.preventDefault();e.returnValue='';}
+});
+async function bootWorkspace(){
+  setBusy(true);
+  try{
+    if(demoMode){resetWorkspace();$('projectStatus').textContent='Открыто отдельное демо';}
+    else{const a=await loadImageURL(SAMPLE,'Intro.png');a.demo=true;items=[a];selected=0;$('arrayName').value='_Intro';syncControls();render();}
+  }catch(e){setStatus('Не удалось открыть демонстрационное изображение',true);}
+  await startRecovery();
+  if(demoMode){await sceneOpen();await demoActions[demoMode]();initialStamp=manualStamp=recoveryStamp=projectStamp();$('projectStatus').textContent='Демо · отдельная вкладка';}
+}
+bootWorkspace();
 
 </script>
 </body>

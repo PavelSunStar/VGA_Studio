@@ -74,13 +74,20 @@ These are raw pixel storage figures, not complete application memory requirement
 
 VGA Studio is supplied as a standalone HTML application.
 
-1. Download [VGA_Studio.html](VGA_Studio.html).
-2. Open it in a modern desktop browser.
-3. Import artwork and choose a target resolution and color format.
-4. Use the editing, palette, animation, or tile-map tools as needed.
-5. Export the resulting data and integrate it into your firmware.
+1. [Open VGA Studio online](https://pavelsunstar.github.io/VGA_Studio/), or download [VGA_Studio.html](VGA_Studio.html) and open it locally.
+2. Import artwork and choose a target resolution and color format.
+3. Use the editing, palette, animation, or tile-map tools as needed.
+4. Export the resulting data and integrate it into your firmware.
 
 No Arduino toolchain is required to **edit assets**. Arduino IDE or another ESP32 development environment is needed when building the firmware that consumes them.
+
+### Workspace and recovery (3.8.3)
+
+- **File** contains New, Open, Save, Add Images, Replace Images and Restore Recovery.
+- A browser-local IndexedDB checkpoint is updated after edits and restored on the next launch. It is not cloud storage; keep an explicit `.vgaproject` backup, particularly if using private browsing or clearing site data. If another tab updates the checkpoint, automatic writes stop rather than overwrite it.
+- Apply pending Pixel Editor changes before leaving the editor. Only applied project content can be recovered.
+- Game Preview demos open in separate tabs and never overwrite the regular workspace or its recovery slot.
+- The mask preview button switches between key color and transparency without changing exported data.
 
 ### Suggested starting configuration for ESP32-S3 VGA
 
@@ -105,6 +112,9 @@ For the ESP32-S3 VGA implementation, see **[VGA_esp32](https://github.com/PavelS
 VGA_Studio/
 ├── index.html        # GitHub Pages entry point
 ├── VGA_Studio.html   # Browser application
+├── tests/            # Workspace and resource-pack regression tests
+├── .github/workflows/ # Automated checks
+├── CHANGELOG.md      # Version history
 ├── README.md         # Project documentation
 └── LICENSE           # MIT license
 ```
