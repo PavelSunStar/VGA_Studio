@@ -36,6 +36,17 @@ Memory figures are uncompressed payload estimates (sprite pixels, map cells and 
 
 Менеджер ресурсов объединяет все восемь типов ресурсов проекта. Папки, метки и псевдонимы сохраняются в проекте, но не изменяют экспорт. По двойному нажатию открывается соответствующий редактор.
 
+## Pixel Editor Pro / Редактор пикселей
+
+Create blank transparent or solid-color images up to 2048 × 2048 (File → New image), or open an existing frame in the frame editor.
+
+- Pencil, eraser, fill, eyedropper, line, rectangle and ellipse; precise pixel geometry, filled/outlined shapes, round brush and one-pixel Pixel Perfect corners.
+- X/Y symmetry, exact RGBA color replacement, region selection and movement, editor-local copy/cut/paste, flips, and one-pixel outlines with optional diagonals.
+- RGB332/RGB565 color snapping, draft pixel-memory estimate and RGBA PNG export.
+- Keyboard shortcuts, independent undo/redo, and preservation of the original source image; Apply commits the edited frame to the project.
+
+Новый холст, инструменты рисования, симметрия, выделение, перенос, обводка, привязка к RGB332/RGB565 и PNG-экспорт доступны на русском и английском. Слои рисования пока не добавлены: редактор работает с одним RGBA-кадром. Indexed8 назначает индексы при конвертации, не при рисовании. Буфер обмена внутренний, а трансформации пикселей не изменяют pivot и hitbox автоматически.
+
 ## Why this project?
 
 Creating graphics for an embedded system is different from drawing for a desktop computer. A small display, limited SRAM/PSRAM, flash storage, and a real-time rendering loop all impose constraints.

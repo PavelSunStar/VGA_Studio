@@ -41,7 +41,7 @@ function mockFile(name,type,buffer){return {name,type,mockBuffer:buffer,size:buf
 for(let i=0;i<150&&!run('recoveryReady');i++)await pause(20);
 assert(run('recoveryReady'));assert.equal(run('items.length'),1);assert(run('workspaceIdle()'));console.log('PASS boot + recovery init');
 els.menuFile.click();assert.equal(els.menuFileList.hidden,false);els.menuView.click();assert.equal(els.menuFileList.hidden,true);assert.equal(els.menuViewList.hidden,false);console.log('PASS menus');
-run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.10.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
+run("$('width').value=160;resizeBy('width')");assert(await run('recoveryCheckpoint(true)'));assert(savedRecord?.payload);const record=savedRecord;const doc=JSON.parse(await record.payload.text());assert.equal(doc.sources[0].transform.w,160);assert.equal(doc.appVersion,'3.11.0');assert.equal(doc.version,1);console.log('PASS recovery checkpoint');
 run("$('width').value=80;resizeBy('width')");assert.equal(run('items[0].t.w'),80);await run('restoreRecovery()');assert.equal(run('items[0].t.w'),160);console.log('PASS restore snapshot');
 run("$('width').value=96;resizeBy('width')");savedRecord={...savedRecord,id:'other-tab'};assert.equal(await run('recoveryCheckpoint(true)'),false);assert(run('recoveryConflict'));assert.equal(savedRecord.id,'other-tab');console.log('PASS conflict protection');
 await run('restoreRecovery()');assert(!run('recoveryConflict'));
@@ -66,5 +66,17 @@ assert.equal(run("assetFilter(assetCatalog({items,plan:projectPlan(items,format)
 sandbox.doc2=doc2;const saved2=await run('prepareProjectLoad(doc2)');sandbox.saved2=saved2;run('commitProjectLoad(saved2)');assert.equal(run('assetMeta.entries[0][1].alias'),'Hero');
 run('assetForget("image:"+items[0].uid)');assert.equal(run('assetDocument().entries.length'),0);run('resetWorkspace()');assert.equal(run('assetMeta.folders.length'),0);
 console.log('PASS Asset Manager metadata, validation, search and project round trip');
+// Pure pixel functions: exact integer geometry, selection clipping, symmetry, movement and transformations.
+assert(run(`(()=>{const p=new Uint8ClampedArray(8*8*4),red=[255,0,0,255],blue=[0,0,255,255],alpha=(x,y)=>p[(y*8+x)*4+3];
+pixelShape('rect',{x:1,y:1},{x:3,y:3},true,(x,y)=>pixelStamp(p,8,8,x,y,red));if(p.filter((v,i)=>i%4===3&&v).length!==9)return false;
+pixelStamp(p,8,8,0,0,blue,1,false,true,true);if(!alpha(0,0)||!alpha(7,0)||!alpha(0,7)||!alpha(7,7))return false;
+const sel={x:4,y:1,w:2,h:2};pixelFlood(p,8,8,4,1,blue,sel);if(!alpha(5,2)||alpha(6,2))return false;
+const clip=pixelExtract(p,8,sel);pixelMove(p,8,8,sel,4,4);if(alpha(4,1)||!alpha(5,5)||clip.length!==16)return false;
+pixelClear(p,8,{x:0,y:0,w:8,h:8});pixelShape('ellipse',{x:1,y:1},{x:6,y:6},false,(x,y)=>pixelStamp(p,8,8,x,y,red));
+for(let y=0;y<8;y++)for(let x=0;x<8;x++)if(alpha(x,y)!==alpha(7-x,y)||alpha(x,y)!==alpha(x,7-y))return false;
+if(alpha(1,1)||!alpha(3,1)||alpha(3,3))return false;
+pixelClear(p,8,{x:0,y:0,w:8,h:8});pixelStamp(p,8,8,1,2,red);pixelOutline(p,8,8,blue,null,false);
+if(!alpha(1,1)||!alpha(0,2)||!alpha(2,2)||alpha(0,1))return false;pixelFlip(p,8,8,null,'x');if(!alpha(6,2)||alpha(1,2))return false;
+return true;})()`));console.log('PASS pixel raster tools: shapes, symmetry, selection, outline, flip');
 console.log('ALL WORKSPACE TESTS PASSED');
 })().catch(e=>{console.error(e);process.exitCode=1});

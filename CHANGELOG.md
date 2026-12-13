@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.11.0 — 2026-12-13
+
+- Add blank image creation with transparent/solid backgrounds and common ESP32 screen and sprite sizes.
+- Add Pixel Editor Pro raster shapes, X/Y symmetry, selection/move, internal clipboard, color replacement, flips, outline, Pixel Perfect and round brushes.
+- Add hardware color snapping, memory estimate, RGBA PNG download, keyboard shortcuts and selection-aware undo/redo.
+- Preserve original images, frame IDs, pivot/hitbox, project and resource pack formats. Bilingual interface, regression and real-browser drawing tests.
+
 ## v3.10.0 — 2026-12-13
 
 - Add bilingual Asset Manager with eight categories, image/frame previews, map overviews, palette swatches, search, size/name/type sorting and grid/list modes.
