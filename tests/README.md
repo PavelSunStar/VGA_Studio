@@ -73,3 +73,5 @@ The browser test does not require a physical ESP32. Hardware rendering and timin
 - `apu_smoke.cjs`: five visible mixer lanes, NSF worker stream, solo/mute/gain/trim, preview, WAV/ZIP downloads, SFX import/recovery, ROM capture and isolated bilingual demo.
 
 V3.25.0 APU Pro regression extends apu_core.cjs with portable recording roundtrip, corrupt payload rejection, viewport and note lookup, and C header samples; apu_smoke.cjs covers drag crop, zoom/pan, loop, .vgaapu download/import and direct header export.
+
+V3.26.0: tracker_core.cjs verifies the five voices, deterministic PCM, pattern timing, score validation, portable JSON, MIDI/APU import and PCM header; tracker_smoke.cjs verifies note/keyboard and instrument editing, undo/redo, order, portable save/load, playback/loop, exports, SFX/MIDI transfer and isolated demo.

@@ -22,6 +22,7 @@ jobs:
       - run: node tests/scroll_core.cjs
       - run: node tests/nsf_core.cjs
       - run: node tests/apu_core.cjs
+      - run: node tests/tracker_core.cjs
       - run: npx playwright install --with-deps chromium
       - run: node tests/nes_studio_smoke.cjs
       - run: node tests/capture_smoke.cjs
@@ -29,6 +30,7 @@ jobs:
       - run: node tests/scroll_smoke.cjs
       - run: node tests/nsf_smoke.cjs
       - run: node tests/apu_smoke.cjs
+      - run: node tests/tracker_smoke.cjs
       - run: node tests/midi_studio_smoke.cjs
       - run: node tests/scene_studio_smoke.cjs
       - run: node tests/animated_tiles_smoke.cjs
